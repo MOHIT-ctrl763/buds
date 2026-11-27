@@ -1,0 +1,83 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { CartProvider } from './context/CartContext';
+import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { ShieldAlert } from 'lucide-react';
+import ScrollToTop from './components/ScrollToTop';
+import Preloader from './components/Preloader';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import MobileBottomNav from './components/MobileBottomNav';
+
+// Pages
+import HomePage from './pages/HomePage';
+import ProductsPage from './pages/ProductsPage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import AboutPage from './pages/AboutPage';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import ContactPage from './pages/ContactPage';
+import AccountPage from './pages/AccountPage';
+
+function AppContent() {
+  const settings = useSettings();
+
+  if (settings.maintenanceMode) {
+    return (
+      <div className="min-h-screen bg-[#111113] text-white flex items-center justify-center p-6 text-center">
+        <div className="max-w-md space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#e11d1d]/20 border border-[#e11d1d]/40 text-[#e11d1d] flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+          <span className="text-[11px] font-bold tracking-[0.25em] text-[#e11d1d] uppercase block">
+            {settings.brandName}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display">
+            Atelier Under Scheduled Maintenance
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            We are calibrating our storefront experience and will be back online shortly. For urgent assistance, contact{' '}
+            <span className="text-white font-semibold">{settings.supportEmail}</span> or{' '}
+            <span className="text-white font-semibold">{settings.supportPhone}</span>.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <CartProvider>
+      <Router>
+        <Preloader variant="curtain" />
+        <ScrollToTop />
+        <div className="min-h-screen bg-[#f6f6f7] text-[#111113] flex flex-col font-sans selection:bg-[#e11d1d]/15 selection:text-[#111113]">
+          <Navbar />
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/product/:id" element={<ProductDetailPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/account" element={<AccountPage />} />
+            </Routes>
+          </main>
+          <Footer />
+          <MobileBottomNav />
+        </div>
+      </Router>
+    </CartProvider>
+  );
+}
+
+function App() {
+  return (
+    <SettingsProvider>
+      <AppContent />
+    </SettingsProvider>
+  );
+}
+
+export default App;

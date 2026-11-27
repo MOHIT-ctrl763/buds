@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* ─── rocKo Crisp Industry Typography & Theme ─── */
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Segoe UI", Roboto, -apple-system, sans-serif;
+  --font-body: "Inter", "Segoe UI", Roboto, -apple-system, sans-serif;
+  --font-mono: "Inter", "Segoe UI", sans-serif;
+
+  --color-crimson: #e11d1d;
+  --color-ink: #111113;
+  --color-canvas: #f6f6f7;
+  --color-surface: #ffffff;
+}
+
+/* ─── Global Typography & Windows Subpixel Sharpness ─── */
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: #f6f6f7;
+  color: #111113;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Prevent over-heavy 900 weight & ultra-tight tracking from distorting letters on Windows */
+.font-black {
+  font-weight: 700;
+}
+
+/* Crisp aligned pricing numbers like Flipkart / Amazon */
+.price-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Clean Hardware Cards ─── */
+.luxury-card {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 4px 20px rgba(17, 17, 19, 0.04);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.luxury-card:hover {
+  border-color: #a1a1aa;
+  box-shadow: 0 14px 36px rgba(17, 17, 19, 0.08);
+  transform: translateY(-2px);
+}
+
+/* ─── Crisp Hairline Divider ─── */
+.metallic-divider {
+  height: 1px;
+  background: #e4e4e7;
+}
+
+/* ─── Subtle Button Transition ─── */
+.btn-gold-sheen {
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ─── Subtle Animations ─── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* ─── Custom Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f6f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}

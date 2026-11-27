@@ -1,0 +1,57 @@
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export const api = {
+  getProducts: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return request(`/products${query ? `?${query}` : ''}`);
+  },
+  getProductById: (id) => request(`/products/${id}`),
+  validatePromo: (code, subtotal) =>
+    request('/promos/validate', {
+      method: 'POST',
+      body: JSON.stringify({ code, subtotal }),
+    }),
+  createOrder: (payload) =>
+    request('/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  trackOrder: (orderId) => request(`/orders/${encodeURIComponent(orderId)}`),
+  submitContact: (payload) =>
+    request('/contact', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  subscribeNewsletter: (email) =>
+    request('/newsletter/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  getVideos: () => request('/videos'),
+  getCarousel: () => request('/carousel'),
+  getSettings: () => request('/settings'),
+  register: (payload) =>
+    request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (payload) =>
+    request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  getMe: (token) =>
+    request('/auth/me', { headers: { Authorization: `Bearer ${token}` } }),
+  getMyOrders: (token) =>
+    request('/orders/my', { headers: { Authorization: `Bearer ${token}` } }),
+};

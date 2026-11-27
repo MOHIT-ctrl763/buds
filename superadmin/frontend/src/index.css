@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif;
+  --font-sans: "Inter", "Segoe UI", Roboto, -apple-system, sans-serif;
+  --color-crimson: #e11d1d;
+  --color-ink: #111113;
+  --color-canvas: #f6f6f7;
+}
+
+body {
+  background-color: #f6f6f7;
+  color: #111113;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.price-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-card {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 2px 14px rgba(17, 17, 19, 0.03);
+}
