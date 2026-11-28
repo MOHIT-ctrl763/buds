@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Mail, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
 
-const EmailOtpVerifier = ({ email, verified, onVerifiedChange }) => {
+const EmailOtpVerifier = ({ email, verified, onVerifiedChange, purpose = '' }) => {
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
   const [sending, setSending] = useState(false);
@@ -26,7 +26,7 @@ const EmailOtpVerifier = ({ email, verified, onVerifiedChange }) => {
     setErr('');
     setMsg('');
     try {
-      const res = await api.sendOtp(email.trim());
+      const res = await api.sendOtp(email.trim(), purpose);
       setOtpSent(true);
       setMsg(res.message || 'OTP sent to your email');
     } catch (e) {

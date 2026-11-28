@@ -1,11 +1,14 @@
 import nodemailer from 'nodemailer';
 import EmailOtp from '../models/EmailOtp.js';
+import User from '../models/User.js';
 
 function createTransporter() {
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT) || 465,
     secure: String(process.env.SMTP_SECURE || 'true') === 'true',
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -13,25 +16,41 @@ function createTransporter() {
   });
 }
 
+async function generateAndStoreOtp(email, purpose) {
+  if (purpose === 'register') {
+    const existing = await User.findOne({ email });
+    if (existing) {
+      const err = new Error('An account with this email already exists. Please sign in instead.');
+      err.statusCode = 409;
+      throw err;
+    }
+  }
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+  await EmailOtp.findOneAndUpdate(
+    { email },
+    { email, otp, verified: false, expiresAt },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+
+  return otp;
+}
+
 /**
  * POST /api/otp/send
- * Body: { email }
+ * Used on localhost / environments where outbound SMTP is allowed.
  */
 export const sendOtp = async (req, res, next) => {
   try {
     const email = (req.body.email || '').trim().toLowerCase();
+    const purpose = req.body.purpose || '';
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'Please enter a valid email address' });
     }
 
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-    await EmailOtp.findOneAndUpdate(
-      { email },
-      { email, otp, verified: false, expiresAt },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
+    const otp = await generateAndStoreOtp(email, purpose);
 
     const transporter = createTransporter();
     await transporter.sendMail({
@@ -55,6 +74,31 @@ export const sendOtp = async (req, res, next) => {
     });
 
     res.json({ success: true, message: `OTP sent to ${email}` });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/otp/issue
+ * Server-to-server endpoint for Vercel Serverless Function to generate & store OTP in MongoDB.
+ */
+export const issueOtpForRelay = async (req, res, next) => {
+  try {
+    const relaySecret = req.headers['x-otp-relay-secret'];
+    const expected = process.env.OTP_RELAY_SECRET || process.env.JWT_SECRET;
+    if (!relaySecret || relaySecret !== expected) {
+      return res.status(401).json({ success: false, message: 'Unauthorized relay request' });
+    }
+
+    const email = (req.body.email || '').trim().toLowerCase();
+    const purpose = req.body.purpose || '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address' });
+    }
+
+    const otp = await generateAndStoreOtp(email, purpose);
+    res.json({ success: true, otp });
   } catch (err) {
     next(err);
   }

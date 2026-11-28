@@ -376,6 +376,7 @@ const AccountPage = () => {
               {mode === 'register' && (
                 <EmailOtpVerifier
                   email={form.email}
+                  purpose="register"
                   verified={emailVerified}
                   onVerifiedChange={setEmailVerified}
                 />

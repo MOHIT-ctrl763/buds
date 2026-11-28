@@ -62,8 +62,24 @@ export const api = {
     request('/auth/me', { headers: { Authorization: `Bearer ${token}` } }),
   getMyOrders: (token) =>
     request('/orders/my', { headers: { Authorization: `Bearer ${token}` } }),
-  sendOtp: (email) =>
-    request('/otp/send', { method: 'POST', body: JSON.stringify({ email }) }),
+  sendOtp: async (email, purpose = '') => {
+    if (import.meta.env.DEV) {
+      return request('/otp/send', {
+        method: 'POST',
+        body: JSON.stringify({ email, purpose }),
+      });
+    }
+    const res = await fetch('/api/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, purpose }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to send OTP (${res.status})`);
+    }
+    return data;
+  },
   verifyOtp: (email, otp) =>
     request('/otp/verify', { method: 'POST', body: JSON.stringify({ email, otp }) }),
 };
