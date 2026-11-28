@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { api } from '../lib/api';
-import { ShieldCheck, CheckCircle2, CreditCard, QrCode, Truck, ArrowLeft, Sparkles, Award } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, CreditCard, QrCode, Truck, ArrowLeft, Sparkles, Award, Lock } from 'lucide-react';
 
 const CheckoutPage = () => {
   const { cartItems, cartSubtotal, appliedPromo, clearCart } = useCart();
   const navigate = useNavigate();
+
+  const [authChecked, setAuthChecked] = useState(false);
+  const [loggedInUser, setLoggedInUser] = useState(null);
 
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [formData, setFormData] = useState({
@@ -20,6 +23,37 @@ const CheckoutPage = () => {
     pincode: '',
     engravingNotes: ''
   });
+
+  useEffect(() => {
+    const token = localStorage.getItem('rocko_customer_token');
+    if (!token) {
+      setAuthChecked(true);
+      setLoggedInUser(null);
+      return;
+    }
+    api
+      .getMe(token)
+      .then((res) => {
+        if (res.user) {
+          setLoggedInUser(res.user);
+          const parts = (res.user.name || '').trim().split(' ');
+          setFormData((prev) => ({
+            ...prev,
+            firstName: prev.firstName || parts[0] || '',
+            lastName: prev.lastName || parts.slice(1).join(' ') || '',
+            email: prev.email || res.user.email || '',
+            city: prev.city || res.user.city || '',
+          }));
+        } else {
+          setLoggedInUser(null);
+        }
+      })
+      .catch(() => {
+        localStorage.removeItem('rocko_customer_token');
+        setLoggedInUser(null);
+      })
+      .finally(() => setAuthChecked(true));
+  }, []);
 
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState('');
@@ -38,6 +72,10 @@ const CheckoutPage = () => {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    if (!loggedInUser) {
+      navigate('/account?redirect=/checkout');
+      return;
+    }
     if (cartItems.length === 0) {
       setSubmitError('Your bag is empty. Please add an item before checking out.');
       return;
@@ -66,6 +104,37 @@ const CheckoutPage = () => {
       setSubmitting(false);
     }
   };
+
+  if (authChecked && !loggedInUser) {
+    return (
+      <div className="bg-[#f6f6f7] text-[#111113] min-h-screen pt-36 pb-20 px-5">
+        <div className="max-w-md mx-auto luxury-card rounded-3xl p-8 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#111113] text-white flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-6 h-6 text-[#e11d1d]" />
+          </div>
+          <h1 className="text-2xl font-bold text-[#111113] mb-2 font-display">
+            Sign In to Place Your Order
+          </h1>
+          <p className="text-xs text-zinc-500 mb-6 leading-relaxed">
+            For secure white-glove delivery and automatic 3-year warranty registration, please sign in or create an account before checkout.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/account?redirect=/checkout')}
+            className="w-full py-3.5 rounded-full bg-[#111113] hover:bg-[#e11d1d] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Sign In / Create Account
+          </button>
+          <Link
+            to="/cart"
+            className="inline-block mt-4 text-xs text-zinc-500 hover:text-[#111113] underline"
+          >
+            Return to Bag
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#f6f6f7] text-[#111113] min-h-screen pt-32 pb-20">

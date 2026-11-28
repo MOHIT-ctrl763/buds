@@ -14,6 +14,9 @@ export const protect = async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ success: false, message: 'User not found' });
     }
+    if (req.user.status === 'suspended') {
+      return res.status(403).json({ success: false, message: 'Your account is suspended' });
+    }
     return next();
   } catch {
     return res.status(401).json({ success: false, message: 'Invalid or expired token' });

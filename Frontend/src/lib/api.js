@@ -31,11 +31,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ code, subtotal }),
     }),
-  createOrder: (payload) =>
-    request('/orders', {
+  createOrder: (payload) => {
+    const token = localStorage.getItem('rocko_customer_token') || '';
+    return request('/orders', {
       method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: JSON.stringify(payload),
-    }),
+    });
+  },
   trackOrder: (orderId) => request(`/orders/${encodeURIComponent(orderId)}`),
   submitContact: (payload) =>
     request('/contact', {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   User,
   LogOut,
@@ -27,6 +27,9 @@ const STATUS_BADGE = {
 };
 
 const AccountPage = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '';
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -74,6 +77,9 @@ const AccountPage = () => {
       localStorage.setItem(TOKEN_KEY, res.token);
       setUser(res.user);
       loadCustomerOrders(res.token);
+      if (redirectTo) {
+        navigate(redirectTo);
+      }
     } catch (err) {
       setError(err.message || 'Authentication failed');
     } finally {
