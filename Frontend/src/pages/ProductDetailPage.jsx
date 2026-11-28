@@ -13,6 +13,7 @@ const ProductDetailPage = () => {
   const { addToCart } = useCart();
 
   const [product, setProduct] = useState(null);
+  const [recommended, setRecommended] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [quantity, setQuantity] = useState(1);
@@ -44,6 +45,14 @@ const ProductDetailPage = () => {
       })
       .catch(() => setProduct(null))
       .finally(() => setLoading(false));
+
+    api
+      .getProducts()
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        setRecommended(list.filter((p) => p.id !== id).slice(0, 4));
+      })
+      .catch(() => setRecommended([]));
   }, [id]);
 
   if (loading) {
@@ -79,7 +88,7 @@ const ProductDetailPage = () => {
   };
 
   return (
-    <div className="bg-[#f6f6f7] text-[#111113] min-h-screen pt-28 pb-20">
+    <div className="bg-[#f6f6f7] text-[#111113] min-h-screen pt-28 pb-44 lg:pb-20">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-6">
         
         {/* Back Link */}
@@ -401,6 +410,116 @@ const ProductDetailPage = () => {
                       }`}
                       loading="lazy"
                     />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Recommended Products Section */}
+        {recommended.length > 0 && (
+          <section className="mt-14 sm:mt-20">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#111113] tracking-tight mb-4 sm:mb-6">
+              Recommended products
+            </h2>
+
+            <div className="flex lg:grid lg:grid-cols-4 gap-3.5 sm:gap-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              {recommended.map((item) => {
+                const thumb = item.images?.[0] || item.image || '';
+                const discountPct =
+                  item.originalPrice && item.originalPrice > item.price
+                    ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
+                    : 0;
+                const specPills = [
+                  item.specs?.battery,
+                  item.specs?.driver,
+                  item.specs?.anc,
+                  ...(item.features || []),
+                ]
+                  .filter(Boolean)
+                  .slice(0, 2);
+
+                return (
+                  <div
+                    key={item.id}
+                    className="min-w-[215px] w-[62%] sm:w-[240px] lg:w-auto lg:min-w-0 shrink-0 snap-start bg-white rounded-2xl border border-zinc-200/80 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+                  >
+                    <Link to={`/product/${item.id}`} className="block relative aspect-[4/3.6] bg-zinc-100 overflow-hidden">
+                      {item.badge && (
+                        <span className="absolute top-2.5 left-2.5 z-10 bg-[#111113] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                          {item.badge}
+                        </span>
+                      )}
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-zinc-400">
+                          No Image
+                        </div>
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 bg-[#fcc50b] text-[#111113] text-[10px] font-bold px-2.5 py-1 flex items-center justify-between gap-2">
+                        <span className="truncate">
+                          {item.specs?.battery || item.tagline || item.series || 'Signature Audio'}
+                        </span>
+                        <span className="bg-white text-[#111113] px-1.5 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-0.5 shrink-0">
+                          <Star className="w-2.5 h-2.5 fill-[#fcc50b] text-[#fcc50b]" />
+                          {item.rating || '4.9'}
+                        </span>
+                      </div>
+                    </Link>
+
+                    <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <Link
+                          to={`/product/${item.id}`}
+                          className="text-sm font-bold text-[#111113] line-clamp-1 hover:text-[#e11d1d] transition-colors"
+                        >
+                          {item.name}
+                        </Link>
+
+                        <div className="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-sm sm:text-base font-extrabold text-[#111113]">
+                            ₹{Number(item.price || 0).toLocaleString('en-IN')}
+                          </span>
+                          {discountPct > 0 && (
+                            <>
+                              <span className="text-[11px] text-zinc-400 line-through">
+                                ₹{Number(item.originalPrice).toLocaleString('en-IN')}
+                              </span>
+                              <span className="text-[11px] font-bold text-emerald-600">
+                                {discountPct}% off
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        {specPills.length > 0 && (
+                          <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
+                            {specPills.map((pill, idx) => (
+                              <span
+                                key={idx}
+                                className="text-[10px] font-medium text-zinc-600 bg-zinc-100 border border-zinc-200/80 px-2 py-0.5 rounded-md truncate max-w-[48%]"
+                              >
+                                {pill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <Link
+                        to={`/product/${item.id}`}
+                        className="mt-3 w-full py-2.5 rounded-xl bg-[#111113] hover:bg-[#27272a] text-white text-xs font-bold text-center transition-colors block"
+                      >
+                        View Product
+                      </Link>
+                    </div>
                   </div>
                 );
               })}
