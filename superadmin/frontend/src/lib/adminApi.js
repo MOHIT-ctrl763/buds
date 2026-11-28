@@ -118,6 +118,17 @@ export const adminApi = {
   deleteSubscriber: (email) =>
     request(`/subscribers/${encodeURIComponent(email)}`, { method: 'DELETE' }),
 
+  // Reviews
+  createReview: (payload) =>
+    request('/reviews', { method: 'POST', body: JSON.stringify(payload) }),
+  updateReviewStatus: (id, status) =>
+    request(`/reviews/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  deleteReview: (id) =>
+    request(`/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
   // ImageKit Media Auth & Direct Browser Upload
   getImageKitAuth: () => request('/media/imagekit-auth'),
   uploadToImageKit: async (file, folder = '/rocko-products') => {

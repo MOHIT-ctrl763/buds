@@ -14,6 +14,18 @@ const ProductDetailPage = () => {
 
   const [product, setProduct] = useState(null);
   const [recommended, setRecommended] = useState([]);
+  const [reviewsData, setReviewsData] = useState({
+    count: 0,
+    averageRating: 0,
+    breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+    data: [],
+  });
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState({ type: '', text: '' });
   const [loading, setLoading] = useState(true);
 
   const [quantity, setQuantity] = useState(1);
@@ -53,6 +65,18 @@ const ProductDetailPage = () => {
         setRecommended(list.filter((p) => p.id !== id).slice(0, 4));
       })
       .catch(() => setRecommended([]));
+
+    api
+      .getProductReviews(id)
+      .then((res) => {
+        setReviewsData({
+          count: res.count || 0,
+          averageRating: res.averageRating || 0,
+          breakdown: res.breakdown || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+          data: res.data || [],
+        });
+      })
+      .catch(() => {});
   }, [id]);
 
   if (loading) {
@@ -85,6 +109,37 @@ const ProductDetailPage = () => {
   const handleBuyNow = () => {
     addToCart(product, quantity, selectedColor, wantsEngraving ? engravingText.trim() : '');
     navigate('/checkout');
+  };
+
+  const isLoggedIn = Boolean(localStorage.getItem('rocko_customer_token'));
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!reviewComment.trim()) return;
+    setReviewSubmitting(true);
+    setReviewFeedback({ type: '', text: '' });
+    try {
+      const res = await api.submitProductReview(id, {
+        rating: reviewRating,
+        title: reviewTitle.trim(),
+        comment: reviewComment.trim(),
+      });
+      setReviewFeedback({ type: 'success', text: res.message || 'Review posted!' });
+      setReviewTitle('');
+      setReviewComment('');
+      setShowReviewForm(false);
+      const updated = await api.getProductReviews(id);
+      setReviewsData({
+        count: updated.count || 0,
+        averageRating: updated.averageRating || 0,
+        breakdown: updated.breakdown || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+        data: updated.data || [],
+      });
+    } catch (err) {
+      setReviewFeedback({ type: 'error', text: err.message || 'Could not submit review.' });
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
 
   return (
@@ -416,6 +471,227 @@ const ProductDetailPage = () => {
             </div>
           </section>
         )}
+
+        {/* Customer Reviews Section */}
+        <section className="mt-14 sm:mt-20 pt-10 border-t border-zinc-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#111113] tracking-tight">
+                Customer Reviews
+              </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Real feedback from rockO listeners
+              </p>
+            </div>
+            {isLoggedIn ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowReviewForm(!showReviewForm);
+                  setReviewFeedback({ type: '', text: '' });
+                }}
+                className="px-5 py-2.5 rounded-xl bg-[#111113] hover:bg-[#27272a] text-white text-xs font-bold cursor-pointer transition-colors self-start sm:self-auto"
+              >
+                {showReviewForm ? 'Close Form' : 'Write a Review'}
+              </button>
+            ) : (
+              <Link
+                to="/account"
+                className="px-5 py-2.5 rounded-xl bg-[#111113] hover:bg-[#27272a] text-white text-xs font-bold transition-colors self-start sm:self-auto"
+              >
+                Sign In to Review
+              </Link>
+            )}
+          </div>
+
+          {reviewFeedback.text && (
+            <div
+              className={`mb-5 px-4 py-3 rounded-xl text-xs font-semibold border ${
+                reviewFeedback.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-red-50 text-red-700 border-red-200'
+              }`}
+            >
+              {reviewFeedback.text}
+            </div>
+          )}
+
+          {/* Write a Review Form */}
+          {showReviewForm && isLoggedIn && (
+            <form
+              onSubmit={handleReviewSubmit}
+              className="mb-8 bg-white rounded-2xl border border-zinc-200 p-5 sm:p-6 shadow-sm space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-bold text-[#111113] mb-2">
+                  Your Rating
+                </label>
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      className="p-1 cursor-pointer transition-transform hover:scale-110"
+                    >
+                      <Star
+                        className={`w-6 h-6 ${
+                          star <= reviewRating
+                            ? 'fill-[#fcc50b] text-[#fcc50b]'
+                            : 'text-zinc-300'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  <span className="ml-2 text-xs font-semibold text-zinc-600">
+                    {reviewRating} / 5
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#111113] mb-1.5">
+                  Review Headline (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  placeholder="e.g. Crystal clear sound & great battery!"
+                  value={reviewTitle}
+                  onChange={(e) => setReviewTitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-[#111113]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#111113] mb-1.5">
+                  Your Review
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  maxLength={1000}
+                  placeholder="Share your experience with sound quality, comfort, and battery..."
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-xs resize-none focus:outline-none focus:border-[#111113]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowReviewForm(false)}
+                  className="px-4 py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-600 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reviewSubmitting}
+                  className="px-6 py-2 rounded-xl bg-[#111113] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Rating Summary + Reviews List */}
+          <div className="grid lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 bg-white rounded-2xl border border-zinc-200/80 p-5 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="text-4xl font-black text-[#111113] price-nums">
+                  {reviewsData.count > 0 ? reviewsData.averageRating : product.rating || '4.8'}
+                </span>
+                <div>
+                  <div className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={`w-4 h-4 ${
+                          s <= Math.round(reviewsData.count > 0 ? reviewsData.averageRating : product.rating || 5)
+                            ? 'fill-[#fcc50b] text-[#fcc50b]'
+                            : 'text-zinc-200'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Based on {reviewsData.count} {reviewsData.count === 1 ? 'review' : 'reviews'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = reviewsData.breakdown?.[star] || 0;
+                  const pct = reviewsData.count > 0 ? Math.round((count / reviewsData.count) * 100) : 0;
+                  return (
+                    <div key={star} className="flex items-center gap-2 text-xs">
+                      <span className="w-6 font-semibold text-zinc-700">{star}★</span>
+                      <div className="flex-1 h-2 rounded-full bg-zinc-100 overflow-hidden">
+                        <div
+                          className="h-full bg-[#fcc50b] rounded-full transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right text-[11px] text-zinc-500">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-3">
+              {reviewsData.data.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center">
+                  <p className="text-sm font-semibold text-zinc-700">No reviews yet for this product.</p>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Be the first to share your experience!
+                  </p>
+                </div>
+              ) : (
+                reviewsData.data.map((rev) => (
+                  <div
+                    key={rev._id}
+                    className="bg-white rounded-2xl border border-zinc-200/80 p-4 sm:p-5 shadow-sm space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              className={`w-3.5 h-3.5 ${
+                                s <= rev.rating
+                                  ? 'fill-[#fcc50b] text-[#fcc50b]'
+                                  : 'text-zinc-200'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        {rev.verifiedPurchase && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                            <ShieldCheck className="w-3 h-3" />
+                            Verified Buyer
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-zinc-400">
+                        {rev.createdAt ? new Date(rev.createdAt).toLocaleDateString('en-IN') : ''}
+                      </span>
+                    </div>
+
+                    {rev.title && <h4 className="text-sm font-bold text-[#111113]">{rev.title}</h4>}
+                    <p className="text-xs text-zinc-600 leading-relaxed">{rev.comment}</p>
+                    <p className="text-[11px] font-semibold text-zinc-500">— {rev.userName}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Recommended Products Section */}
         {recommended.length > 0 && (

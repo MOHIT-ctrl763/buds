@@ -5,6 +5,7 @@ import ProductsTab from './components/ProductsTab';
 import OrdersTab from './components/OrdersTab';
 import UsersTab from './components/UsersTab';
 import OperationsTabs from './components/OperationsTabs';
+import ReviewsTab from './components/ReviewsTab';
 import LoginView from './components/LoginView';
 import {
   LayoutDashboard,
@@ -12,6 +13,7 @@ import {
   ShoppingBag,
   Users,
   Sliders,
+  MessageSquareText,
   LogOut,
   RotateCcw,
   Menu,
@@ -23,6 +25,7 @@ const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'orders', label: 'Orders', icon: ShoppingBag },
+  { id: 'reviews', label: 'Reviews', icon: MessageSquareText },
   { id: 'users', label: 'Users & Roles', icon: Users },
   { id: 'operations', label: 'Operations & CMS', icon: Sliders },
 ];
@@ -174,6 +177,7 @@ const AdminShell = () => {
           {activeTab === 'overview' && <OverviewTab onNavigate={handleNavigate} />}
           {activeTab === 'products' && <ProductsTab initialOpenAdd={openAddProduct} />}
           {activeTab === 'orders' && <OrdersTab />}
+          {activeTab === 'reviews' && <ReviewsTab />}
           {activeTab === 'users' && <UsersTab />}
           {activeTab === 'operations' && <OperationsTabs />}
         </div>

@@ -28,6 +28,9 @@ import {
   updateCarouselSlide,
   toggleCarouselSlide,
   deleteCarouselSlide,
+  createReview,
+  updateReviewStatus,
+  deleteReview,
 } from '../controllers/adminController.js';
 import { protect, requireAdmin } from '../middleware/auth.js';
 import { getImageKitAuth, deleteMediaByUrl } from '../controllers/mediaController.js';
@@ -85,6 +88,11 @@ router.delete('/videos/:id', deleteVideo);
 
 // Newsletter
 router.delete('/subscribers/:email', deleteSubscriber);
+
+// Reviews
+router.post('/reviews', createReview);
+router.patch('/reviews/:id/status', updateReviewStatus);
+router.delete('/reviews/:id', deleteReview);
 
 // Audit Logs
 router.get('/audit-logs', getAuditLogs);

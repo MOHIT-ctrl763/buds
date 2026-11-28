@@ -82,4 +82,14 @@ export const api = {
   },
   verifyOtp: (email, otp) =>
     request('/otp/verify', { method: 'POST', body: JSON.stringify({ email, otp }) }),
+  getProductReviews: (productId) =>
+    request(`/reviews/${encodeURIComponent(productId)}`),
+  submitProductReview: (productId, payload) => {
+    const token = localStorage.getItem('rocko_customer_token') || '';
+    return request(`/reviews/${encodeURIComponent(productId)}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify(payload),
+    });
+  },
 };

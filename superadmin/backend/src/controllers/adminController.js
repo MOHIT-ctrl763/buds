@@ -8,6 +8,7 @@ import VideoClip from '../models/VideoClip.js';
 import AuditLog from '../models/AuditLog.js';
 import SiteSettings from '../models/SiteSettings.js';
 import CarouselSlide from '../models/CarouselSlide.js';
+import Review from '../models/Review.js';
 import { deleteImageKitUrls } from './mediaController.js';
 
 async function recordAudit(actor, action, target) {
@@ -21,7 +22,7 @@ async function recordAudit(actor, action, target) {
 /* ── 1. Overview / Bootstrap ── */
 export const getOverview = async (_req, res, next) => {
   try {
-    const [products, orders, users, promos, inquiries, subscribers, videos, auditLogs, settingsDoc, carouselSlides] =
+    const [products, orders, users, promos, inquiries, subscribers, videos, auditLogs, settingsDoc, carouselSlides, reviews] =
       await Promise.all([
         Product.find().sort({ createdAt: -1 }),
         Order.find().sort({ createdAt: -1 }),
@@ -33,6 +34,7 @@ export const getOverview = async (_req, res, next) => {
         AuditLog.find().sort({ createdAt: -1 }).limit(50),
         SiteSettings.findOne({ key: 'global' }),
         CarouselSlide.find().sort({ order: 1, createdAt: 1 }),
+        Review.find().sort({ createdAt: -1 }),
       ]);
     const settings = settingsDoc || (await SiteSettings.create({ key: 'global' }));
 
@@ -76,6 +78,7 @@ export const getOverview = async (_req, res, next) => {
         auditLogs,
         settings,
         carouselSlides,
+        reviews,
       },
     });
   } catch (err) {
@@ -565,6 +568,81 @@ export const deleteCarouselSlide = async (req, res, next) => {
     await deleteImageKitUrls([slide.image]);
     await recordAudit(req.user?.name, 'Deleted carousel slide', slide.title);
     res.json({ success: true, data: slide });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* ── Reviews Moderation & Manual Seed ── */
+async function recalculateProductRating(productId) {
+  const approved = await Review.find({ productId, status: 'approved' }).select('rating');
+  const reviewsCount = approved.length;
+  const update = { reviewsCount };
+  if (reviewsCount > 0) {
+    const sum = approved.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+    update.rating = Number((sum / reviewsCount).toFixed(1));
+  }
+  await Product.findOneAndUpdate({ id: productId }, update);
+}
+
+export const createReview = async (req, res, next) => {
+  try {
+    const { productId, userName, userEmail, rating, title, comment, verifiedPurchase } = req.body;
+    const product = await Product.findOne({ id: productId });
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+    const review = await Review.create({
+      productId,
+      productName: product.name,
+      userName: String(userName || 'Verified Customer').trim(),
+      userEmail: String(userEmail || '').trim().toLowerCase(),
+      rating: Math.min(5, Math.max(1, Number(rating || 5))),
+      title: String(title || '').trim(),
+      comment: String(comment || '').trim(),
+      verifiedPurchase: Boolean(verifiedPurchase),
+      status: 'approved',
+      source: 'admin',
+    });
+    await recalculateProductRating(productId);
+    await recordAudit(req.user?.name, 'Added product review', `${product.name} (${review.rating}★)`);
+    res.status(201).json({ success: true, data: review });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateReviewStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    if (!['approved', 'pending', 'rejected'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid review status' });
+    }
+    const review = await Review.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Review not found' });
+    }
+    await recalculateProductRating(review.productId);
+    await recordAudit(req.user?.name, `Review ${status}`, `${review.productName || review.productId} by ${review.userName}`);
+    res.json({ success: true, data: review });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteReview = async (req, res, next) => {
+  try {
+    const review = await Review.findByIdAndDelete(req.params.id);
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Review not found' });
+    }
+    await recalculateProductRating(review.productId);
+    await recordAudit(req.user?.name, 'Deleted review', `${review.productName || review.productId} by ${review.userName}`);
+    res.json({ success: true, data: review });
   } catch (err) {
     next(err);
   }

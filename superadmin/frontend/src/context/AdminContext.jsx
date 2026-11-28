@@ -22,6 +22,7 @@ function normalizeOverview(data) {
     })),
     settings: data.settings || null,
     carouselSlides: (data.carouselSlides || []).map((s) => ({ ...s, id: s._id || s.id })),
+    reviews: (data.reviews || []).map((r) => ({ ...r, id: r._id || r.id })),
   };
 }
 
@@ -46,6 +47,7 @@ export const AdminProvider = ({ children }) => {
   const [auditLogs, setAuditLogs] = useState([]);
   const [settings, setSettings] = useState(null);
   const [carouselSlides, setCarouselSlides] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [toast, setToast] = useState(null);
 
   const notify = (message) => {
@@ -73,6 +75,7 @@ export const AdminProvider = ({ children }) => {
       setAuditLogs(norm.auditLogs);
       setSettings(norm.settings);
       setCarouselSlides(norm.carouselSlides);
+      setReviews(norm.reviews);
       setIsAuthenticated(true);
     } catch {
       localStorage.removeItem('rocko_superadmin_token');
@@ -339,6 +342,25 @@ export const AdminProvider = ({ children }) => {
     }
   };
 
+  const addReview = async (payload) => {
+    const res = await adminApi.createReview(payload);
+    await refreshData();
+    notify('Review added and product rating updated');
+    return res.data;
+  };
+
+  const updateReviewStatus = async (id, status) => {
+    await adminApi.updateReviewStatus(id, status);
+    await refreshData();
+    notify(`Review marked as ${status}`);
+  };
+
+  const removeReview = async (id) => {
+    await adminApi.deleteReview(id);
+    await refreshData();
+    notify('Review deleted');
+  };
+
   const resetDemoData = () => {
     refreshData();
     notify('Synced latest data from MongoDB');
@@ -385,6 +407,10 @@ export const AdminProvider = ({ children }) => {
         updateCarouselSlide,
         toggleCarouselSlide,
         deleteCarouselSlide,
+        reviews,
+        addReview,
+        updateReviewStatus,
+        removeReview,
         resetDemoData,
       }}
     >
