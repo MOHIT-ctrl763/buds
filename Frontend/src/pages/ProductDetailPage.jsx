@@ -376,6 +376,40 @@ const ProductDetailPage = () => {
         </div>
 
       </div>
+
+      {/* boAt-style Sticky Mobile Add To Cart + Buy Now Bar */}
+      <div className="lg:hidden fixed bottom-[76px] inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-3.5 py-2.5 shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+        <div className="flex items-baseline gap-2 mb-2">
+          <span className="text-base font-black text-[#111113] price-nums">
+            ₹{Number(product.price).toLocaleString()}
+          </span>
+          {product.originalPrice > product.price && (
+            <span className="text-[11px] text-zinc-400 line-through price-nums">
+              ₹{Number(product.originalPrice).toLocaleString()}
+            </span>
+          )}
+          {product.discount && (
+            <span className="text-[10px] font-bold text-emerald-600">{product.discount}</span>
+          )}
+          <span className="text-[10px] text-zinc-400 ml-auto">Inclusive of all taxes</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="py-3 rounded-xl bg-[#111113] hover:bg-zinc-800 text-white text-xs font-bold tracking-wide transition-colors active:scale-95 cursor-pointer"
+          >
+            Add To Cart
+          </button>
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            className="py-3 rounded-xl bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold tracking-wide transition-colors active:scale-95 cursor-pointer shadow-sm"
+          >
+            Buy Now
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
