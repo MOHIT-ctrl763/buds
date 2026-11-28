@@ -16,6 +16,15 @@ import {
   Loader2,
 } from 'lucide-react';
 
+const DEFAULT_SPEC_ROWS = [
+  { key: 'Driver Size', value: '' },
+  { key: 'Battery / Playback', value: '' },
+  { key: 'Bluetooth Version', value: '' },
+  { key: 'Active Noise Cancellation', value: '' },
+  { key: 'Latency', value: '' },
+  { key: 'Water Resistance', value: '' },
+];
+
 const EMPTY_FORM = {
   id: '',
   name: '',
@@ -36,6 +45,7 @@ const EMPTY_FORM = {
   videoUrl: '',
   description: '',
   showInLineup: true,
+  specRows: DEFAULT_SPEC_ROWS,
 };
 
 const ProductsTab = ({ initialOpenAdd = false }) => {
@@ -93,6 +103,19 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
       existingHighlights[3] || '',
     ];
 
+    const existingSpecs = product.specs && typeof product.specs === 'object' ? Object.entries(product.specs) : [];
+    const specRows =
+      existingSpecs.length > 0
+        ? existingSpecs.map(([key, value]) => ({ key, value: String(value ?? '') }))
+        : [
+            { key: 'Driver Size', value: product.driver || '' },
+            { key: 'Battery / Playback', value: product.battery || '' },
+            { key: 'Bluetooth Version', value: product.bluetooth || '' },
+            { key: 'Active Noise Cancellation', value: product.anc || '' },
+            { key: 'Latency', value: product.latency || '' },
+            { key: 'Water Resistance', value: product.waterproof || '' },
+          ];
+
     setForm({
       id: product.id,
       name: product.name || '',
@@ -113,6 +136,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
       videoUrl: product.videoUrl || '',
       description: product.description || '',
       showInLineup: product.showInLineup !== false,
+      specRows,
     });
     setMediaError('');
     setModalOpen(true);
@@ -173,13 +197,21 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     setMediaError('');
     const cleanedImages = form.images.map((u) => u.trim()).filter(Boolean).slice(0, 3);
     const cleanedHighlights = form.highlightImages.map((u) => u.trim()).filter(Boolean).slice(0, 4);
+    const specsObj = {};
+    for (const row of form.specRows || []) {
+      const k = (row.key || '').trim();
+      const v = (row.value || '').trim();
+      if (k && v) specsObj[k] = v;
+    }
+    const { specRows: _omitSpecRows, ...restForm } = form;
     const payload = {
-      ...form,
+      ...restForm,
       color: (form.color || '').trim() || 'Signature Black',
       images: cleanedImages,
       highlightImages: cleanedHighlights,
       image: cleanedImages[0] || '',
       videoUrl: (form.videoUrl || '').trim(),
+      specs: specsObj,
     };
     try {
       if (editingId) {
@@ -749,6 +781,79 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
               {mediaError && (
                 <p className="text-xs text-[#e11d1d] font-semibold">{mediaError}</p>
               )}
+
+              {/* Dynamic Specifications Builder */}
+              <div className="p-4 rounded-2xl bg-[#f6f6f7] border border-zinc-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="font-bold text-[#111113] block">
+                      Laboratory Specifications (Key → Value)
+                    </span>
+                    <span className="text-[10px] text-zinc-500">
+                      Shown in the Specifications table on the product page
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        specRows: [...(prev.specRows || []), { key: '', value: '' }],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Spec</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {(form.specRows || []).map((row, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={row.key}
+                        onChange={(e) =>
+                          setForm((prev) => {
+                            const next = [...(prev.specRows || [])];
+                            next[idx] = { ...next[idx], key: e.target.value };
+                            return { ...prev, specRows: next };
+                          })
+                        }
+                        placeholder="Spec name (e.g. Driver Size)"
+                        className="bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#e11d1d]"
+                      />
+                      <input
+                        type="text"
+                        value={row.value}
+                        onChange={(e) =>
+                          setForm((prev) => {
+                            const next = [...(prev.specRows || [])];
+                            next[idx] = { ...next[idx], value: e.target.value };
+                            return { ...prev, specRows: next };
+                          })
+                        }
+                        placeholder="Value (e.g. 13mm Dynamic)"
+                        className="bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#e11d1d]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            specRows: (prev.specRows || []).filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="p-2 rounded-lg text-zinc-400 hover:text-[#e11d1d] hover:bg-red-50 cursor-pointer transition-colors"
+                        title="Remove row"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div>
                 <label className="block font-semibold text-zinc-600 mb-1">Description *</label>

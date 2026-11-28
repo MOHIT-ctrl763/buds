@@ -120,6 +120,16 @@ export const createProduct = async (req, res, next) => {
       ? body.highlightImages.map((u) => (u || '').trim()).filter(Boolean).slice(0, 4)
       : [];
 
+    const specs =
+      body.specs && typeof body.specs === 'object' && Object.keys(body.specs).length > 0
+        ? body.specs
+        : {
+            ...(body.driver ? { 'Driver Size': body.driver } : {}),
+            ...(body.battery ? { 'Battery / Playback': body.battery } : {}),
+            ...(body.anc ? { 'Active Noise Cancellation': body.anc } : {}),
+            ...(body.latency ? { Latency: body.latency } : {}),
+          };
+
     const product = await Product.create({
       ...body,
       id: slug,
@@ -131,6 +141,7 @@ export const createProduct = async (req, res, next) => {
       highlightImages,
       image: images[0] || body.image || '',
       videoUrl: (body.videoUrl || '').trim(),
+      specs,
       stock: Number(body.stock) || 0,
       isActive: body.isActive !== undefined ? body.isActive : true,
     });
@@ -166,6 +177,15 @@ export const updateProduct = async (req, res, next) => {
     }
     if (updates.videoUrl !== undefined) {
       updates.videoUrl = (updates.videoUrl || '').trim();
+    }
+    if (updates.specs && typeof updates.specs === 'object') {
+      const cleanSpecs = {};
+      for (const [k, v] of Object.entries(updates.specs)) {
+        if (String(k).trim() && String(v).trim()) {
+          cleanSpecs[String(k).trim()] = String(v).trim();
+        }
+      }
+      updates.specs = cleanSpecs;
     }
     if (updates.price !== undefined || updates.originalPrice !== undefined) {
       const price = updates.price !== undefined ? Number(updates.price) : existing.price;
