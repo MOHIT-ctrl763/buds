@@ -138,7 +138,10 @@ const Footer = () => {
                 <Link to="/contact#tracking" className="hover:text-white transition-colors">Track Order</Link>
               </li>
               <li>
-                <Link to="/contact#returns" className="hover:text-white transition-colors">Return Policy</Link>
+                <Link to="/refund-policy" className="hover:text-white transition-colors">Refund & Return Policy</Link>
+              </li>
+              <li>
+                <Link to="/shipping-policy" className="hover:text-white transition-colors">Shipping Policy</Link>
               </li>
               <li>
                 <Link to="/contact#warranty" className="hover:text-white transition-colors">3-Year Warranty</Link>
@@ -198,12 +201,14 @@ const Footer = () => {
         {/* Bottom Legal Copyright Row */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-500">
           <p>© 2026 rocKo Audio Atelier. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <Link to="/about" className="hover:text-gray-300 transition-colors">Privacy Policy</Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link to="/privacy-policy" className="hover:text-gray-300 transition-colors">Privacy Policy</Link>
             <span>|</span>
-            <Link to="/about" className="hover:text-gray-300 transition-colors">Terms & Conditions</Link>
+            <Link to="/terms" className="hover:text-gray-300 transition-colors">Terms & Conditions</Link>
             <span>|</span>
-            <span className="text-[#e11d1d]/80 font-mono">Bespoke Acoustics</span>
+            <Link to="/refund-policy" className="hover:text-gray-300 transition-colors">Refund Policy</Link>
+            <span>|</span>
+            <Link to="/shipping-policy" className="hover:text-gray-300 transition-colors">Shipping Policy</Link>
           </div>
         </div>
 

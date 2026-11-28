@@ -18,6 +18,7 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import ContactPage from './pages/ContactPage';
 import AccountPage from './pages/AccountPage';
+import PolicyPage from './pages/PolicyPage';
 
 function AppContent() {
   const settings = useSettings();
@@ -62,6 +63,10 @@ function AppContent() {
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route path="/privacy-policy" element={<PolicyPage type="privacy" />} />
+              <Route path="/terms" element={<PolicyPage type="terms" />} />
+              <Route path="/refund-policy" element={<PolicyPage type="refund" />} />
+              <Route path="/shipping-policy" element={<PolicyPage type="shipping" />} />
             </Routes>
           </main>
           <Footer />
