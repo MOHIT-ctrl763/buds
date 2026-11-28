@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import profileBg from '../assets/images/profile-bg.jpg';
+import EmailOtpVerifier from '../components/EmailOtpVerifier';
 
 const TOKEN_KEY = 'rocko_customer_token';
 
@@ -38,6 +39,7 @@ const AccountPage = () => {
   const [copiedId, setCopiedId] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [emailVerified, setEmailVerified] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '', city: 'Mumbai' });
 
   const loadCustomerOrders = (token) => {
@@ -67,6 +69,10 @@ const AccountPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (mode === 'register' && !emailVerified) {
+      setError('Please verify your email with OTP first.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
@@ -360,10 +366,20 @@ const AccountPage = () => {
                 required
                 type="email"
                 value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, email: e.target.value });
+                  setEmailVerified(false);
+                }}
                 placeholder="you@domain.com"
                 className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#e11d1d]"
               />
+              {mode === 'register' && (
+                <EmailOtpVerifier
+                  email={form.email}
+                  verified={emailVerified}
+                  onVerifiedChange={setEmailVerified}
+                />
+              )}
             </div>
 
             <div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { api } from '../lib/api';
+import EmailOtpVerifier from '../components/EmailOtpVerifier';
 import { ShieldCheck, CheckCircle2, CreditCard, QrCode, Truck, ArrowLeft, Sparkles, Award, Lock } from 'lucide-react';
 
 const CheckoutPage = () => {
@@ -10,6 +11,7 @@ const CheckoutPage = () => {
 
   const [authChecked, setAuthChecked] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
+  const [emailVerified, setEmailVerified] = useState(false);
 
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [formData, setFormData] = useState({
@@ -44,6 +46,7 @@ const CheckoutPage = () => {
             email: prev.email || res.user.email || '',
             city: prev.city || res.user.city || '',
           }));
+          setEmailVerified(true);
         } else {
           setLoggedInUser(null);
         }
@@ -64,9 +67,25 @@ const CheckoutPage = () => {
   const totalPayable = Math.max(0, cartSubtotal - discountAmount);
 
   const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'phone') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
+      setFormData({ ...formData, phone: digitsOnly });
+      return;
+    }
+    if (name === 'pincode') {
+      const digitsOnly = value.replace(/\D/g, '').slice(0, 6);
+      setFormData({ ...formData, pincode: digitsOnly });
+      return;
+    }
+    if (name === 'email') {
+      const isAccountEmail =
+        loggedInUser?.email && value.trim().toLowerCase() === loggedInUser.email.toLowerCase();
+      setEmailVerified(Boolean(isAccountEmail));
+    }
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: value
     });
   };
 
@@ -74,6 +93,14 @@ const CheckoutPage = () => {
     e.preventDefault();
     if (!loggedInUser) {
       navigate('/account?redirect=/checkout');
+      return;
+    }
+    if (!emailVerified) {
+      setSubmitError('Please verify your email address with OTP before placing the order.');
+      return;
+    }
+    if (!/^[0-9]{10}$/.test(formData.phone)) {
+      setSubmitError('Contact number must be exactly 10 digits (numbers only).');
       return;
     }
     if (cartItems.length === 0) {
@@ -206,18 +233,26 @@ const CheckoutPage = () => {
                     placeholder="aryan@luxury.com"
                     className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs text-[#111113] focus:outline-none focus:border-[#e11d1d]"
                   />
+                  <EmailOtpVerifier
+                    email={formData.email}
+                    verified={emailVerified}
+                    onVerifiedChange={setEmailVerified}
+                  />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[10.5px] text-zinc-500 uppercase tracking-wider mb-1 font-semibold">Contact Number for Courier Handover *</label>
+                  <label className="block text-[10.5px] text-zinc-500 uppercase tracking-wider mb-1 font-semibold">10-Digit Contact Number *</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     name="phone"
                     required
+                    maxLength={10}
+                    pattern="[0-9]{10}"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    placeholder="+91 98765 43210"
-                    className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs text-[#111113] focus:outline-none focus:border-[#e11d1d]"
+                    placeholder="9876543210"
+                    className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#111113] focus:outline-none focus:border-[#e11d1d]"
                   />
                 </div>
 

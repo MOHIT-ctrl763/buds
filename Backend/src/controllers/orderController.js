@@ -33,6 +33,13 @@ export const createOrder = async (req, res, next) => {
       });
     }
 
+    if (!/^[0-9]{10}$/.test(String(phone).trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Contact number must be exactly 10 digits (numbers only)',
+      });
+    }
+
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,

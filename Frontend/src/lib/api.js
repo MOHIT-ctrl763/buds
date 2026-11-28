@@ -62,4 +62,8 @@ export const api = {
     request('/auth/me', { headers: { Authorization: `Bearer ${token}` } }),
   getMyOrders: (token) =>
     request('/orders/my', { headers: { Authorization: `Bearer ${token}` } }),
+  sendOtp: (email) =>
+    request('/otp/send', { method: 'POST', body: JSON.stringify({ email }) }),
+  verifyOtp: (email, otp) =>
+    request('/otp/verify', { method: 'POST', body: JSON.stringify({ email, otp }) }),
 };

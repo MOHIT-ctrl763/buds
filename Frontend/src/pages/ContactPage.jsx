@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Mail, Phone, ShieldCheck, HelpCircle, CheckCircle2, Sparkles, Award, PackageSearch } from 'lucide-react';
 import { api } from '../lib/api';
 import { useSettings } from '../context/SettingsContext';
+import EmailOtpVerifier from '../components/EmailOtpVerifier';
 
 const ContactPage = () => {
   const settings = useSettings();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [emailVerified, setEmailVerified] = useState(false);
   const [trackId, setTrackId] = useState('');
   const [trackedOrder, setTrackedOrder] = useState(null);
   const [trackError, setTrackError] = useState('');
@@ -38,6 +40,10 @@ const ContactPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!emailVerified) {
+      setError('Please verify your email address with OTP before submitting.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
@@ -201,9 +207,17 @@ const ContactPage = () => {
                     type="email"
                     required
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      setEmailVerified(false);
+                    }}
                     placeholder="vikram@domain.com"
                     className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs text-[#111113] focus:outline-none focus:border-[#e11d1d]"
+                  />
+                  <EmailOtpVerifier
+                    email={formData.email}
+                    verified={emailVerified}
+                    onVerifiedChange={setEmailVerified}
                   />
                 </div>
               </div>
