@@ -9,14 +9,15 @@ function getToken() {
 }
 
 async function request(path, options = {}) {
+  const { headers: customHeaders, ...restOptions } = options;
   const token = getToken();
   const res = await fetch(`${API_BASE}${path}`, {
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
+      ...(customHeaders || {}),
     },
-    ...options,
   });
 
   const data = await res.json().catch(() => ({}));

@@ -5,12 +5,13 @@ const rawBase = (
 const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
 async function request(path, options = {}) {
+  const { headers: customHeaders, ...restOptions } = options;
   const res = await fetch(`${API_BASE}${path}`, {
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
+      ...(customHeaders || {}),
     },
-    ...options,
   });
 
   const data = await res.json().catch(() => ({}));
