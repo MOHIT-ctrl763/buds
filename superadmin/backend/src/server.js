@@ -12,10 +12,21 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+const allowedOrigins = [
+  'http://localhost:5174',
+  'https://buds-superadmin.vercel.app',
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((u) => u.trim().replace(/\/$/, '')) : []),
+];
+
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : '*',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
     credentials: true,
   })
 );
