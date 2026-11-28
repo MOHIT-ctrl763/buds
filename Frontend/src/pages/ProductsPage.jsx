@@ -145,17 +145,17 @@ const ProductsPage = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {filteredProducts.map((product) => (
               <div
                 key={product.id}
-                className="luxury-card group relative rounded-2xl p-4 flex flex-col justify-between"
+                className="luxury-card group relative rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between"
               >
                 {/* Image */}
-                <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-3.5 bg-[#f6f6f7] border border-white/[0.04]">
+                <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 sm:mb-3.5 bg-[#f6f6f7] border border-white/[0.04]">
                   {product.badge && (
                     <div
-                      className={`absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider shadow-md ${product.badgeColor}`}
+                      className={`absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wider text-white shadow-md ${product.badgeColor}`}
                     >
                       <span>{product.badgeIcon}</span>
                       <span>{product.badge}</span>
@@ -173,40 +173,42 @@ const ProductsPage = () => {
                 </div>
 
                 {/* Details */}
-                <div className="text-left px-1 mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#e11d1d]">
+                <div className="text-left px-0.5 sm:px-1 mb-2.5 sm:mb-4">
+                  <div className="flex items-center justify-between mb-0.5 sm:mb-1">
+                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider sm:tracking-widest text-[#e11d1d] truncate">
                       {product.category}
                     </span>
-                    <div className="flex items-center text-[#e11d1d] gap-1 text-xs font-bold">
-                      <Star className="w-3 h-3 fill-[#e11d1d]" />
+                    <div className="flex items-center text-[#e11d1d] gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-bold shrink-0">
+                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#e11d1d]" />
                       <span>{product.rating}</span>
                     </div>
                   </div>
 
                   <Link to={`/product/${product.id}`}>
-                    <h3 className="text-base font-bold text-[#111113] group-hover:text-[#e11d1d] transition-colors font-display">
+                    <h3 className="text-[13px] sm:text-base font-bold text-[#111113] group-hover:text-[#e11d1d] transition-colors font-display line-clamp-1">
                       {product.name}
                     </h3>
                   </Link>
-                  <p className="text-xs text-zinc-500 mb-3 line-clamp-1">
+                  <p className="text-[10.5px] sm:text-xs text-zinc-500 mb-2 sm:mb-3 line-clamp-1">
                     {product.tagline}
                   </p>
 
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-lg font-black text-[#111113]">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2 sm:mb-4">
+                    <span className="text-sm sm:text-lg font-black text-[#111113] price-nums">
                       ₹{product.price.toLocaleString()}
                     </span>
-                    <span className="text-xs text-zinc-400 line-through">
+                    <span className="text-[10px] sm:text-xs text-zinc-400 line-through price-nums">
                       ₹{product.originalPrice.toLocaleString()}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                      {product.discount}
-                    </span>
+                    {product.discount && (
+                      <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 sm:text-emerald-400 sm:bg-emerald-950/60 sm:px-2 sm:py-0.5 rounded-full">
+                        {product.discount}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Highlights mini specs */}
-                  <div className="text-[11px] text-zinc-500 space-y-1 mb-4 border-t border-zinc-200 pt-3">
+                  {/* Highlights mini specs (desktop/tablet) */}
+                  <div className="hidden sm:block text-[11px] text-zinc-500 space-y-1 mb-4 border-t border-zinc-200 pt-3">
                     <div className="flex items-center justify-between">
                       <span>Reserve:</span>
                       <span className="text-zinc-800 font-medium font-mono">{product.battery.split(' ')[0]}</span>
@@ -219,17 +221,17 @@ const ProductsPage = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <button
                     onClick={() => addToCart(product, 1)}
-                    className="btn-gold-sheen flex-1 py-2.5 px-3 rounded-full bg-[#111113] text-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#27272a] flex items-center justify-center gap-1.5 transition-colors active:scale-95 shadow-md"
+                    className="btn-gold-sheen flex-1 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl sm:rounded-full bg-[#111113] text-white text-[10.5px] sm:text-xs font-extrabold uppercase tracking-wider hover:bg-[#27272a] flex items-center justify-center gap-1 sm:gap-1.5 transition-colors active:scale-95 shadow-md cursor-pointer"
                   >
-                    <ShoppingCart className="w-3.5 h-3.5" />
+                    <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span>Add to Bag</span>
                   </button>
                   <Link
                     to={`/product/${product.id}`}
-                    className="py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#111113] text-xs font-bold uppercase tracking-wider transition-colors border border-zinc-200"
+                    className="hidden sm:inline-flex py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#111113] text-xs font-bold uppercase tracking-wider transition-colors border border-zinc-200"
                   >
                     Details
                   </Link>
