@@ -1,6 +1,8 @@
-const API_BASE =
+const rawBase = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? '/api' : 'https://buds-backend.onrender.com/api');
+  (import.meta.env.DEV ? '/api' : 'https://buds-backend.onrender.com/api')
+).replace(/\/+$/, '');
+const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {

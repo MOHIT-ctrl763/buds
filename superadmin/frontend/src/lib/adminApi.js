@@ -1,6 +1,8 @@
-const API_BASE =
+const rawBase = (
   import.meta.env.VITE_ADMIN_API_URL ||
-  (import.meta.env.DEV ? '/api/admin' : 'https://buds-superadmin-backend.onrender.com/api/admin');
+  (import.meta.env.DEV ? '/api/admin' : 'https://buds-superadmin-backend.onrender.com/api/admin')
+).replace(/\/+$/, '');
+const API_BASE = rawBase.endsWith('/api/admin') ? rawBase : `${rawBase}/api/admin`;
 
 function getToken() {
   return localStorage.getItem('rocko_superadmin_token') || '';
