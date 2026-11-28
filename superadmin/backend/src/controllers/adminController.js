@@ -8,6 +8,7 @@ import VideoClip from '../models/VideoClip.js';
 import AuditLog from '../models/AuditLog.js';
 import SiteSettings from '../models/SiteSettings.js';
 import CarouselSlide from '../models/CarouselSlide.js';
+import { deleteImageKitUrls } from './mediaController.js';
 
 async function recordAudit(actor, action, target) {
   try {
@@ -135,6 +136,17 @@ export const createProduct = async (req, res, next) => {
 
 export const updateProduct = async (req, res, next) => {
   try {
+    const existing = await Product.findOne({ id: req.params.id });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    const oldUrls = [
+      ...(existing.images || []),
+      existing.image,
+      existing.videoUrl,
+    ].filter(Boolean);
+
     const updates = { ...req.body };
     if (Array.isArray(updates.images)) {
       updates.images = updates.images.map((u) => (u || '').trim()).filter(Boolean).slice(0, 3);
@@ -144,10 +156,6 @@ export const updateProduct = async (req, res, next) => {
       updates.videoUrl = (updates.videoUrl || '').trim();
     }
     if (updates.price !== undefined || updates.originalPrice !== undefined) {
-      const existing = await Product.findOne({ id: req.params.id });
-      if (!existing) {
-        return res.status(404).json({ success: false, message: 'Product not found' });
-      }
       const price = updates.price !== undefined ? Number(updates.price) : existing.price;
       const originalPrice =
         updates.originalPrice !== undefined ? Number(updates.originalPrice) : existing.originalPrice;
@@ -162,8 +170,14 @@ export const updateProduct = async (req, res, next) => {
       runValidators: true,
     });
 
-    if (!product) {
-      return res.status(404).json({ success: false, message: 'Product not found' });
+    const newUrlSet = new Set([
+      ...(product.images || []),
+      product.image,
+      product.videoUrl,
+    ].filter(Boolean));
+    const removedUrls = oldUrls.filter((u) => !newUrlSet.has(u));
+    if (removedUrls.length > 0) {
+      deleteImageKitUrls(removedUrls);
     }
 
     await recordAudit(req.user?.name, 'Updated product', product.name);
@@ -179,6 +193,11 @@ export const deleteProduct = async (req, res, next) => {
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
+    await deleteImageKitUrls([
+      ...(product.images || []),
+      product.image,
+      product.videoUrl,
+    ]);
     await recordAudit(req.user?.name, 'Removed product', product.name);
     res.json({ success: true, message: 'Product removed', data: product });
   } catch (err) {
@@ -369,6 +388,7 @@ export const deleteVideo = async (req, res, next) => {
     if (!clip) {
       return res.status(404).json({ success: false, message: 'Video clip not found' });
     }
+    await deleteImageKitUrls([clip.videoUrl]);
     await recordAudit(req.user?.name, 'Removed video reel', clip.title);
     res.json({ success: true, data: clip });
   } catch (err) {
@@ -491,12 +511,17 @@ export const createCarouselSlide = async (req, res, next) => {
 
 export const updateCarouselSlide = async (req, res, next) => {
   try {
+    const existing = await CarouselSlide.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Carousel slide not found' });
+    }
+    const oldImage = existing.image;
     const slide = await CarouselSlide.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
-    if (!slide) {
-      return res.status(404).json({ success: false, message: 'Carousel slide not found' });
+    if (oldImage && slide.image && oldImage !== slide.image) {
+      deleteImageKitUrls([oldImage]);
     }
     await recordAudit(req.user?.name, 'Updated carousel slide', slide.title);
     res.json({ success: true, data: slide });
@@ -526,6 +551,7 @@ export const deleteCarouselSlide = async (req, res, next) => {
     if (!slide) {
       return res.status(404).json({ success: false, message: 'Carousel slide not found' });
     }
+    await deleteImageKitUrls([slide.image]);
     await recordAudit(req.user?.name, 'Deleted carousel slide', slide.title);
     res.json({ success: true, data: slide });
   } catch (err) {

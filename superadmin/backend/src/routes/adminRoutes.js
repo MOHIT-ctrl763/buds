@@ -30,7 +30,7 @@ import {
   deleteCarouselSlide,
 } from '../controllers/adminController.js';
 import { protect, requireAdmin } from '../middleware/auth.js';
-import { getImageKitAuth } from '../controllers/mediaController.js';
+import { getImageKitAuth, deleteMediaByUrl } from '../controllers/mediaController.js';
 
 const router = Router();
 
@@ -89,7 +89,8 @@ router.delete('/subscribers/:email', deleteSubscriber);
 // Audit Logs
 router.get('/audit-logs', getAuditLogs);
 
-// ImageKit Media Auth
+// ImageKit Media Auth & Delete
 router.get('/media/imagekit-auth', getImageKitAuth);
+router.post('/media/delete', deleteMediaByUrl);
 
 export default router;
