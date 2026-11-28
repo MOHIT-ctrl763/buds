@@ -42,7 +42,7 @@ const orderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ['pending', 'paid', 'failed'],
+      enum: ['pending', 'paid', 'failed', 'refunded'],
       default: 'pending',
     },
     items: {
@@ -58,6 +58,18 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: ['confirmed', 'calibrating', 'shipped', 'delivered', 'cancelled'],
       default: 'confirmed',
+    },
+    cancelReason: { type: String, trim: true, default: '' },
+    returnRequest: {
+      status: {
+        type: String,
+        enum: ['none', 'requested', 'approved', 'rejected', 'refunded'],
+        default: 'none',
+      },
+      reason: { type: String, trim: true, default: '' },
+      refundUpi: { type: String, trim: true, default: '' },
+      requestedAt: { type: Date, default: null },
+      adminNote: { type: String, trim: true, default: '' },
     },
   },
   { timestamps: true }

@@ -13,7 +13,7 @@ const STATUS_BADGE = {
 };
 
 const OrdersTab = () => {
-  const { orders, updateOrderStatus, updatePaymentStatus, deleteOrder } = useAdmin();
+  const { orders, updateOrderStatus, updatePaymentStatus, updateReturnStatus, deleteOrder } = useAdmin();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -150,6 +150,11 @@ const OrdersTab = () => {
                           </option>
                         ))}
                       </select>
+                      {order.returnRequest?.status && order.returnRequest.status !== 'none' && (
+                        <span className="mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">
+                          Return: {order.returnRequest.status}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
@@ -248,10 +253,63 @@ const OrdersTab = () => {
                     <option value="pending">pending</option>
                     <option value="paid">paid</option>
                     <option value="failed">failed</option>
+                    <option value="refunded">refunded</option>
                   </select>
                 </div>
               </div>
             </div>
+
+            {/* Return / Cancel Request Management */}
+            {(activeOrder.cancelReason ||
+              (activeOrder.returnRequest?.status && activeOrder.returnRequest.status !== 'none')) && (
+              <div className="mb-5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                    {activeOrder.cancelReason ? 'Cancellation Details' : 'Return & Refund Request'}
+                  </span>
+                  {activeOrder.returnRequest?.status && activeOrder.returnRequest.status !== 'none' && (
+                    <span className="px-2 py-0.5 rounded-full bg-white border border-amber-300 text-amber-800 text-[10px] font-bold uppercase">
+                      {activeOrder.returnRequest.status}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-700">
+                  <span className="font-semibold">Reason:</span>{' '}
+                  {activeOrder.cancelReason || activeOrder.returnRequest?.reason}
+                </p>
+                {activeOrder.returnRequest?.refundUpi && (
+                  <p className="text-xs text-zinc-700">
+                    <span className="font-semibold">Customer Refund UPI:</span>{' '}
+                    <span className="font-mono font-bold">{activeOrder.returnRequest.refundUpi}</span>
+                  </p>
+                )}
+                {activeOrder.returnRequest?.status && activeOrder.returnRequest.status !== 'none' && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => updateReturnStatus(activeOrder.orderId, 'approved')}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Approve Return
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateReturnStatus(activeOrder.orderId, 'refunded')}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Mark Refunded
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateReturnStatus(activeOrder.orderId, 'rejected')}
+                      className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Line Items */}
             <div className="border border-zinc-200 rounded-xl overflow-hidden mb-5">

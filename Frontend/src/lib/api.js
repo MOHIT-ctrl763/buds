@@ -62,6 +62,22 @@ export const api = {
     request('/auth/me', { headers: { Authorization: `Bearer ${token}` } }),
   getMyOrders: (token) =>
     request('/orders/my', { headers: { Authorization: `Bearer ${token}` } }),
+  cancelMyOrder: (orderId, reason) => {
+    const token = localStorage.getItem('rocko_customer_token') || '';
+    return request(`/orders/${encodeURIComponent(orderId)}/cancel`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify({ reason }),
+    });
+  },
+  requestReturnOrder: (orderId, payload) => {
+    const token = localStorage.getItem('rocko_customer_token') || '';
+    return request(`/orders/${encodeURIComponent(orderId)}/return`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify(payload),
+    });
+  },
   sendOtp: async (email, purpose = '') => {
     if (import.meta.env.DEV) {
       return request('/otp/send', {

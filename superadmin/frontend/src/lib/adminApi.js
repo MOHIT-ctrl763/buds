@@ -58,6 +58,11 @@ export const adminApi = {
       method: 'PATCH',
       body: JSON.stringify({ paymentStatus }),
     }),
+  updateReturnStatus: (orderId, status, adminNote = '') =>
+    request(`/orders/${encodeURIComponent(orderId)}/return`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, adminNote }),
+    }),
   deleteOrder: (orderId) =>
     request(`/orders/${encodeURIComponent(orderId)}`, { method: 'DELETE' }),
 

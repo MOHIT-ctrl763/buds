@@ -30,7 +30,7 @@ const orderSchema = new mongoose.Schema(
     },
     engravingNotes: { type: String, trim: true, default: '' },
     paymentMethod: { type: String, required: true, enum: ['upi', 'card', 'cod'], default: 'upi' },
-    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
     items: { type: [orderItemSchema] },
     promoCode: { type: String, uppercase: true, trim: true, default: null },
     subtotal: { type: Number, required: true, min: 0 },
@@ -41,6 +41,18 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: ['confirmed', 'calibrating', 'shipped', 'delivered', 'cancelled'],
       default: 'confirmed',
+    },
+    cancelReason: { type: String, trim: true, default: '' },
+    returnRequest: {
+      status: {
+        type: String,
+        enum: ['none', 'requested', 'approved', 'rejected', 'refunded'],
+        default: 'none',
+      },
+      reason: { type: String, trim: true, default: '' },
+      refundUpi: { type: String, trim: true, default: '' },
+      requestedAt: { type: Date, default: null },
+      adminNote: { type: String, trim: true, default: '' },
     },
   },
   { timestamps: true }

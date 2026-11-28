@@ -283,6 +283,32 @@ export const updatePaymentStatus = async (req, res, next) => {
   }
 };
 
+export const updateReturnStatus = async (req, res, next) => {
+  try {
+    const { status, adminNote } = req.body;
+    if (!['approved', 'rejected', 'refunded'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid return status' });
+    }
+    const order = await Order.findOne({ orderId: req.params.orderId.trim().toUpperCase() });
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+    order.returnRequest = {
+      ...(order.returnRequest?.toObject ? order.returnRequest.toObject() : order.returnRequest || {}),
+      status,
+      adminNote: String(adminNote || '').trim(),
+    };
+    if (status === 'refunded') {
+      order.paymentStatus = 'refunded';
+    }
+    await order.save();
+    await recordAudit(req.user?.name, `Return ${status}`, order.orderId);
+    res.json({ success: true, data: order });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /* ── 4. Users & Roles ── */
 export const updateUserRole = async (req, res, next) => {
   try {

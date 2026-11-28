@@ -185,3 +185,93 @@ export const updateOrderStatus = async (req, res, next) => {
     next(err);
   }
 };
+
+/**
+ * POST /api/orders/:orderId/cancel (Authenticated Customer)
+ */
+export const cancelMyOrder = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId.trim().toUpperCase();
+    const email = req.user?.email?.toLowerCase();
+    const { reason } = req.body;
+
+    const order = await Order.findOne({ orderId, 'customer.email': email });
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found.' });
+    }
+    if (!['confirmed', 'calibrating'].includes(order.status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order has already been shipped or completed and cannot be cancelled directly.',
+      });
+    }
+
+    order.status = 'cancelled';
+    order.cancelReason = String(reason || 'Cancelled by customer').trim();
+    await order.save();
+
+    res.json({
+      success: true,
+      message: 'Order cancelled successfully.',
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/orders/:orderId/return (Authenticated Customer)
+ */
+export const requestReturnOrder = async (req, res, next) => {
+  try {
+    const orderId = req.params.orderId.trim().toUpperCase();
+    const email = req.user?.email?.toLowerCase();
+    const { reason, refundUpi } = req.body;
+
+    if (!reason || !String(reason).trim()) {
+      return res.status(400).json({ success: false, message: 'Please provide a reason for return/refund.' });
+    }
+
+    const order = await Order.findOne({ orderId, 'customer.email': email });
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found.' });
+    }
+    if (order.status !== 'delivered') {
+      return res.status(400).json({
+        success: false,
+        message: 'Return requests are only available for delivered orders.',
+      });
+    }
+    if (order.returnRequest?.status && order.returnRequest.status !== 'none') {
+      return res.status(400).json({
+        success: false,
+        message: `Return request is already ${order.returnRequest.status}.`,
+      });
+    }
+
+    if (order.paymentMethod === 'cod' && (!refundUpi || !String(refundUpi).trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter your UPI ID for COD refund transfer.',
+      });
+    }
+
+    order.returnRequest = {
+      status: 'requested',
+      reason: String(reason).trim(),
+      refundUpi: String(refundUpi || '').trim(),
+      requestedAt: new Date(),
+      adminNote: '',
+    };
+    await order.save();
+
+    res.json({
+      success: true,
+      message: 'Return & refund request submitted. Our team will review it shortly.',
+      data: order,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

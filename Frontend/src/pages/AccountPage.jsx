@@ -41,6 +41,11 @@ const AccountPage = () => {
   const [error, setError] = useState('');
   const [emailVerified, setEmailVerified] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '', city: 'Mumbai' });
+  const [actionModal, setActionModal] = useState(null); // { type: 'cancel' | 'return', order }
+  const [actionReason, setActionReason] = useState('');
+  const [actionUpi, setActionUpi] = useState('');
+  const [actionSubmitting, setActionSubmitting] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   const loadCustomerOrders = (token) => {
     setOrdersLoading(true);
@@ -299,12 +304,164 @@ const AccountPage = () => {
                         </div>
                       ))}
                     </div>
+
+                    {/* Return / Cancel Status & Customer Actions */}
+                    <div className="pt-2 border-t border-zinc-200/70 flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[11px] text-zinc-500">
+                        {order.status === 'cancelled' && order.cancelReason && (
+                          <span>Cancelled: {order.cancelReason}</span>
+                        )}
+                        {order.returnRequest?.status && order.returnRequest.status !== 'none' && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">
+                            Return: {order.returnRequest.status}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {['confirmed', 'calibrating'].includes(order.status) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActionModal({ type: 'cancel', order });
+                              setActionReason('');
+                              setActionError('');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer transition-colors"
+                          >
+                            Cancel Order
+                          </button>
+                        )}
+                        {order.status === 'delivered' &&
+                          (!order.returnRequest?.status || order.returnRequest.status === 'none') && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActionModal({ type: 'return', order });
+                                setActionReason('');
+                                setActionUpi('');
+                                setActionError('');
+                              }}
+                              className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:border-[#111113] text-[#111113] text-[11px] font-bold cursor-pointer transition-colors"
+                            >
+                              Request Return / Refund
+                            </button>
+                          )}
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
         </div>
+
+        {/* Cancel / Return Request Modal */}
+        {actionModal && (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-zinc-200 w-full max-w-md p-6 shadow-2xl space-y-4">
+              <h3 className="text-base font-bold text-[#111113]">
+                {actionModal.type === 'cancel'
+                  ? `Cancel Order ${actionModal.order.orderId}`
+                  : `Request Return / Refund (${actionModal.order.orderId})`}
+              </h3>
+              <p className="text-xs text-zinc-500">
+                {actionModal.type === 'cancel'
+                  ? 'Your order has not been shipped yet. Please share a brief reason for cancellation.'
+                  : actionModal.order.paymentMethod === 'cod'
+                  ? 'Since this was a COD order, please enter your UPI ID for the refund transfer.'
+                  : 'Prepaid refunds are credited back to your original payment method within 5–7 business days after approval.'}
+              </p>
+
+              {actionError && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {actionError}
+                </div>
+              )}
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setActionSubmitting(true);
+                  setActionError('');
+                  try {
+                    if (actionModal.type === 'cancel') {
+                      await api.cancelMyOrder(actionModal.order.orderId, actionReason);
+                    } else {
+                      await api.requestReturnOrder(actionModal.order.orderId, {
+                        reason: actionReason,
+                        refundUpi: actionUpi,
+                      });
+                    }
+                    setActionModal(null);
+                    const tok = localStorage.getItem(TOKEN_KEY);
+                    if (tok) loadCustomerOrders(tok);
+                  } catch (err) {
+                    setActionError(err.message || 'Request failed');
+                  } finally {
+                    setActionSubmitting(false);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
+                    Reason *
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder={
+                      actionModal.type === 'cancel'
+                        ? 'e.g. Ordered by mistake / want different color'
+                        : 'e.g. Defective piece / sound issue / wrong item'
+                    }
+                    value={actionReason}
+                    onChange={(e) => setActionReason(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs resize-none focus:outline-none focus:border-[#111113]"
+                  />
+                </div>
+
+                {actionModal.type === 'return' && actionModal.order.paymentMethod === 'cod' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-zinc-500 mb-1">
+                      Your UPI ID for Refund *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. name@okaxis"
+                      value={actionUpi}
+                      onChange={(e) => setActionUpi(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs focus:outline-none focus:border-[#111113]"
+                    />
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setActionModal(null)}
+                    className="px-4 py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-600 cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={actionSubmitting}
+                    className="px-5 py-2 rounded-xl bg-[#111113] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {actionSubmitting
+                      ? 'Submitting...'
+                      : actionModal.type === 'cancel'
+                      ? 'Confirm Cancel'
+                      : 'Submit Request'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

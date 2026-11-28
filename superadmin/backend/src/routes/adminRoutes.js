@@ -9,6 +9,7 @@ import {
   listOrders,
   updateOrderStatus,
   updatePaymentStatus,
+  updateReturnStatus,
   deleteOrder,
   createUser,
   updateUserRole,
@@ -56,6 +57,7 @@ router.delete('/products/:id', deleteProduct);
 router.get('/orders', listOrders);
 router.patch('/orders/:orderId/status', updateOrderStatus);
 router.patch('/orders/:orderId/payment', updatePaymentStatus);
+router.patch('/orders/:orderId/return', updateReturnStatus);
 router.delete('/orders/:orderId', deleteOrder);
 
 // Users

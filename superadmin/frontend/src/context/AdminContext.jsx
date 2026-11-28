@@ -168,6 +168,16 @@ export const AdminProvider = ({ children }) => {
     }
   };
 
+  const updateReturnStatus = async (orderId, status, adminNote = '') => {
+    try {
+      await adminApi.updateReturnStatus(orderId, status, adminNote);
+      await refreshData();
+      notify(`Return request ${status} for ${orderId}`);
+    } catch (err) {
+      notify(err.message);
+    }
+  };
+
   // User actions
   const createUser = async (payload) => {
     try {
@@ -381,6 +391,7 @@ export const AdminProvider = ({ children }) => {
         orders,
         updateOrderStatus,
         updatePaymentStatus,
+        updateReturnStatus,
         deleteOrder,
         users,
         createUser,
