@@ -32,6 +32,7 @@ const EMPTY_FORM = {
   latency: '',
   badge: '',
   images: ['', '', ''],
+  highlightImages: ['', '', '', ''],
   videoUrl: '',
   description: '',
   showInLineup: true,
@@ -84,6 +85,13 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
       ? [product.image]
       : [];
     const paddedImages = [existingImages[0] || '', existingImages[1] || '', existingImages[2] || ''];
+    const existingHighlights = Array.isArray(product.highlightImages) ? product.highlightImages : [];
+    const paddedHighlights = [
+      existingHighlights[0] || '',
+      existingHighlights[1] || '',
+      existingHighlights[2] || '',
+      existingHighlights[3] || '',
+    ];
 
     setForm({
       id: product.id,
@@ -101,6 +109,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
       latency: product.latency || '',
       badge: product.badge || '',
       images: paddedImages,
+      highlightImages: paddedHighlights,
       videoUrl: product.videoUrl || '',
       description: product.description || '',
       showInLineup: product.showInLineup !== false,
@@ -127,6 +136,24 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     }
   };
 
+  const handleHighlightUpload = async (slotIndex, file) => {
+    if (!file) return;
+    setUploadingSlot(`hl-${slotIndex}`);
+    setMediaError('');
+    try {
+      const url = await adminApi.uploadToImageKit(file, '/rocko-products/highlights');
+      setForm((prev) => {
+        const next = [...prev.highlightImages];
+        next[slotIndex] = url;
+        return { ...prev, highlightImages: next };
+      });
+    } catch (err) {
+      setMediaError(err.message || 'Highlight image upload failed');
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
   const handleVideoUpload = async (file) => {
     if (!file) return;
     setUploadingSlot('video');
@@ -145,10 +172,12 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     e.preventDefault();
     setMediaError('');
     const cleanedImages = form.images.map((u) => u.trim()).filter(Boolean).slice(0, 3);
+    const cleanedHighlights = form.highlightImages.map((u) => u.trim()).filter(Boolean).slice(0, 4);
     const payload = {
       ...form,
       color: (form.color || '').trim() || 'Signature Black',
       images: cleanedImages,
+      highlightImages: cleanedHighlights,
       image: cleanedImages[0] || '',
       videoUrl: (form.videoUrl || '').trim(),
     };
@@ -567,6 +596,91 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
                             })
                           }
                           placeholder="Or paste Image URL"
+                          className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-lg px-2 py-1 text-[10px] focus:outline-none focus:border-[#e11d1d]"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4 Quick Product Highlights (ImageKit) */}
+              <div className="p-4 rounded-2xl bg-[#f6f6f7] border border-zinc-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[#111113] flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 text-[#e11d1d]" />
+                    <span>Quick Product Highlights (Up to 4 Banners via ImageKit)</span>
+                  </span>
+                  <span className="text-[10px] text-zinc-500">Shown below product details</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[0, 1, 2, 3].map((idx) => {
+                    const url = form.highlightImages[idx] || '';
+                    const isUploading = uploadingSlot === `hl-${idx}`;
+                    return (
+                      <div key={idx} className="bg-white border border-zinc-200 rounded-xl p-2 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-bold uppercase text-zinc-500">
+                            Banner {idx + 1}
+                          </span>
+                          {url && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => {
+                                  const next = [...prev.highlightImages];
+                                  next[idx] = '';
+                                  return { ...prev, highlightImages: next };
+                                })
+                              }
+                              className="text-[10px] text-[#e11d1d] font-semibold hover:underline cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="aspect-[4/3] rounded-lg bg-[#f6f6f7] border border-zinc-200 flex items-center justify-center overflow-hidden">
+                          {url ? (
+                            <img src={url} alt={`Highlight ${idx + 1}`} className="w-full h-full object-cover" />
+                          ) : (
+                            <ImageIcon className="w-4 h-4 text-zinc-300" />
+                          )}
+                        </div>
+
+                        <label className="w-full py-1.5 px-2 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                          {isUploading ? (
+                            <>
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                              <span>Uploading...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="w-3 h-3" />
+                              <span>Upload</span>
+                            </>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={Boolean(uploadingSlot)}
+                            onChange={(e) => handleHighlightUpload(idx, e.target.files?.[0])}
+                          />
+                        </label>
+
+                        <input
+                          type="url"
+                          value={url}
+                          onChange={(e) =>
+                            setForm((prev) => {
+                              const next = [...prev.highlightImages];
+                              next[idx] = e.target.value;
+                              return { ...prev, highlightImages: next };
+                            })
+                          }
+                          placeholder="Or paste URL"
                           className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-lg px-2 py-1 text-[10px] focus:outline-none focus:border-[#e11d1d]"
                         />
                       </div>

@@ -113,6 +113,10 @@ export const createProduct = async (req, res, next) => {
       ? [body.image.trim()]
       : [];
 
+    const highlightImages = Array.isArray(body.highlightImages)
+      ? body.highlightImages.map((u) => (u || '').trim()).filter(Boolean).slice(0, 4)
+      : [];
+
     const product = await Product.create({
       ...body,
       id: slug,
@@ -121,6 +125,7 @@ export const createProduct = async (req, res, next) => {
       originalPrice,
       discount: pct > 0 ? `${pct}% OFF` : '',
       images,
+      highlightImages,
       image: images[0] || body.image || '',
       videoUrl: (body.videoUrl || '').trim(),
       stock: Number(body.stock) || 0,
@@ -143,6 +148,7 @@ export const updateProduct = async (req, res, next) => {
 
     const oldUrls = [
       ...(existing.images || []),
+      ...(existing.highlightImages || []),
       existing.image,
       existing.videoUrl,
     ].filter(Boolean);
@@ -151,6 +157,9 @@ export const updateProduct = async (req, res, next) => {
     if (Array.isArray(updates.images)) {
       updates.images = updates.images.map((u) => (u || '').trim()).filter(Boolean).slice(0, 3);
       updates.image = updates.images[0] || updates.image || '';
+    }
+    if (Array.isArray(updates.highlightImages)) {
+      updates.highlightImages = updates.highlightImages.map((u) => (u || '').trim()).filter(Boolean).slice(0, 4);
     }
     if (updates.videoUrl !== undefined) {
       updates.videoUrl = (updates.videoUrl || '').trim();
@@ -172,6 +181,7 @@ export const updateProduct = async (req, res, next) => {
 
     const newUrlSet = new Set([
       ...(product.images || []),
+      ...(product.highlightImages || []),
       product.image,
       product.videoUrl,
     ].filter(Boolean));
@@ -195,6 +205,7 @@ export const deleteProduct = async (req, res, next) => {
     }
     await deleteImageKitUrls([
       ...(product.images || []),
+      ...(product.highlightImages || []),
       product.image,
       product.videoUrl,
     ]);

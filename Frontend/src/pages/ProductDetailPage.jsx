@@ -375,6 +375,39 @@ const ProductDetailPage = () => {
 
         </div>
 
+        {/* Quick Product Highlights (boAt-style Bento Gallery managed from Super Admin) */}
+        {Array.isArray(product.highlightImages) && product.highlightImages.length > 0 && (
+          <section className="mt-8 pt-10 border-t border-zinc-200">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#111113] text-center mb-6 sm:mb-8 font-display">
+              Quick Product Highlights
+            </h2>
+
+            <div className="max-w-4xl mx-auto grid grid-cols-2 gap-3 sm:gap-4">
+              {product.highlightImages.map((imgUrl, idx) => {
+                // Slot 0 and Slot 3 span full 2 columns (wide banners), Slots 1 & 2 sit side-by-side
+                const isWide = idx === 0 || idx === 3;
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-2xl overflow-hidden bg-white border border-zinc-200 shadow-sm ${
+                      isWide ? 'col-span-2' : 'col-span-1'
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${product.name} highlight ${idx + 1}`}
+                      className={`w-full object-cover ${
+                        isWide ? 'max-h-[240px] sm:max-h-[380px]' : 'h-[190px] sm:h-[320px]'
+                      }`}
+                      loading="lazy"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
       </div>
 
       {/* boAt-style Sticky Mobile Add To Cart + Buy Now Bar */}

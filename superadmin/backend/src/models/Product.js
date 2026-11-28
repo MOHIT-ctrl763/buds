@@ -36,6 +36,11 @@ const productSchema = new mongoose.Schema(
       validate: [(v) => v.length <= 3, 'Maximum 3 product images allowed'],
       default: [],
     },
+    highlightImages: {
+      type: [{ type: String }],
+      validate: [(v) => v.length <= 4, 'Maximum 4 highlight images allowed'],
+      default: [],
+    },
     videoUrl: { type: String, default: '' },
     description: { type: String, required: true },
     features: [{ type: String }],
