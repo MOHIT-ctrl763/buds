@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Sparkles, Award, RotateCcw, Truck } from 'lucide-react';
-import RockoLogo from './RockoLogo';
+import AudLogo from './RockoLogo';
 
 const Footer = () => {
   return (
@@ -57,7 +57,7 @@ const Footer = () => {
           {/* Column 1: Brand & Socials (lg:col-span-3) */}
           <div className="lg:col-span-3 text-left">
             <Link to="/" className="inline-flex items-center mb-3">
-              <RockoLogo className="h-7 w-auto" variant="light" />
+              <AudLogo className="h-7 w-auto" variant="light" />
             </Link>
 
             <p className="text-xs text-gray-400 mb-2 leading-relaxed">
@@ -158,7 +158,7 @@ const Footer = () => {
               Follow us for the latest releases & private drops
             </p>
             <div className="flex items-center gap-3 text-gray-400">
-              <span className="hover:text-[#e11d1d] transition-colors cursor-pointer text-xs font-mono">@rocko.audio</span>
+              <span className="hover:text-[#e11d1d] transition-colors cursor-pointer text-xs font-mono">@Aud.audio</span>
             </div>
           </div>
 
@@ -200,7 +200,7 @@ const Footer = () => {
 
         {/* Bottom Legal Copyright Row */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-500">
-          <p>© 2026 rocKo Audio Atelier. All rights reserved.</p>
+          <p>© 2026 Aud Audio. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link to="/privacy-policy" className="hover:text-gray-300 transition-colors">Privacy Policy</Link>
             <span>|</span>

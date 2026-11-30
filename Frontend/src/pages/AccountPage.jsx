@@ -139,7 +139,7 @@ const AccountPage = () => {
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e11d1d] flex items-center gap-1">
                     <Award className="w-3 h-3" />
-                    rocKo Atelier Verified Member
+                    Aud Verified Member
                   </span>
                   <h1 className="text-xl sm:text-2xl font-bold text-[#111113]">{user.name}</h1>
                   <p className="text-xs text-zinc-500">{user.email}</p>
@@ -479,7 +479,7 @@ const AccountPage = () => {
         <div className="rounded-3xl bg-white/95 backdrop-blur-xl border border-white/70 p-8 text-left shadow-2xl">
           <div className="flex items-center gap-2 text-[#e11d1d] text-[11px] font-bold uppercase tracking-[0.22em] mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>rocKo Atelier Account</span>
+            <span>Aud Account</span>
           </div>
           <h1 className="text-2xl font-bold text-[#111113] mb-1 font-display">
             {mode === 'login' ? 'Welcome Back' : 'Create VIP Account'}
@@ -487,7 +487,7 @@ const AccountPage = () => {
           <p className="text-xs text-zinc-500 mb-6">
             {mode === 'login'
               ? 'Sign in to view your current & past orders and 3-year warranty.'
-              : 'Join rocKo Atelier for express checkout and order tracking.'}
+              : 'Join Aud for express checkout and order tracking.'}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -575,7 +575,7 @@ const AccountPage = () => {
                 }}
                 className="text-[#e11d1d] font-semibold hover:underline cursor-pointer"
               >
-                New to rocKo? Create an account
+                New to Aud? Create an account
               </button>
             ) : (
               <button

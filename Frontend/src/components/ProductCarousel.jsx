@@ -27,7 +27,7 @@ const ProductCarousel = () => {
               INTERACTIVE 360° SHOWCASE
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-              Explore The 4 rocKo Models
+              Explore The 4 Aud Models
             </h2>
           </div>
 

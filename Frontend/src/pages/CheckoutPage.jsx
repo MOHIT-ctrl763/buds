@@ -449,7 +449,7 @@ const CheckoutPage = () => {
                 ACQUISITION ID: {orderId}
               </p>
               <p className="text-xs text-zinc-600 leading-relaxed mb-6">
-                Thank you for acquiring rocKo Atelier acoustics. Your serial-numbered creation is undergoing final acoustic testing and white-glove packaging. Dispatch confirmation sent to <span className="text-[#111113] font-semibold">{formData.email || 'your email'}</span>.
+                Thank you for acquiring Aud acoustics. Your serial-numbered creation is undergoing final acoustic testing and white-glove packaging. Dispatch confirmation sent to <span className="text-[#111113] font-semibold">{formData.email || 'your email'}</span>.
               </p>
               <button
                 onClick={() => navigate('/')}

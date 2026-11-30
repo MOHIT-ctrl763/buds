@@ -49,13 +49,13 @@ const BrandStory = () => (
           {/* Right Content */}
           <div className="lg:w-[58%] p-8 md:p-10 lg:p-14 flex flex-col justify-center">
             <span className="text-[11px] tracking-[0.25em] text-primary/60 uppercase font-medium mb-5">
-              — rocKo SOUND EXPERIENCE —
+              — Aud SOUND EXPERIENCE —
             </span>
             <h2 className="text-[28px] md:text-[36px] lg:text-[40px] font-bold text-white leading-[1.15] mb-5">
               Designed for<br />a Smarter Tomorrow
             </h2>
             <p className="text-white/35 text-[14px] leading-relaxed mb-7 max-w-[420px]">
-              At rocKo, we believe in more than just sound.
+              At Aud, we believe in more than just sound.
               We believe in innovation, style and a better listening
               experience — every day, everywhere.
             </p>

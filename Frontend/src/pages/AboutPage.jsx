@@ -12,13 +12,13 @@ const AboutPage = () => {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-[11px] font-bold tracking-[0.28em] text-[#e11d1d] uppercase flex items-center justify-center gap-1.5 mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#e11d1d]" />
-            THE rocKo ATELIER HERITAGE
+            THE Aud HERITAGE
           </span>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#111113] mt-2 mb-6 font-display">
             Haute Acoustics. Beyond Sound.
           </h1>
           <p className="text-sm sm:text-base text-zinc-600 leading-relaxed font-normal">
-            rocKo Atelier was established to bridge the chasm between bespoke high-end horlogerie craftsmanship and wireless acoustic engineering. We forge pure auditory instruments using aerospace titanium, bio-cellulose diaphragms, and bespoke Bluetooth 5.4 DSP architectures.
+            Aud was established to bridge the chasm between bespoke high-end horlogerie craftsmanship and wireless acoustic engineering. We forge pure auditory instruments using aerospace titanium, bio-cellulose diaphragms, and bespoke Bluetooth 5.4 DSP architectures.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ const AboutPage = () => {
           <div className="luxury-card relative rounded-3xl overflow-hidden border border-zinc-200 aspect-video lg:aspect-auto lg:h-[460px] p-2">
             <img
               src={lifestyleExact}
-              alt="rocKo Atelier Craftsmanship"
+              alt="Aud Craftsmanship"
               className="w-full h-full object-cover rounded-2xl filter contrast-[1.05]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent pointer-events-none" />

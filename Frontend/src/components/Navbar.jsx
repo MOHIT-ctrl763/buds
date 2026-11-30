@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { Search, User, ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
-import RockoLogo from './RockoLogo';
+import AudLogo from './RockoLogo';
 import ParallaxPillsMenu from './ParallaxPillsMenu';
 
 const Navbar = () => {
@@ -52,10 +52,10 @@ const Navbar = () => {
       hasDropdown: true,
       dropdownItems: [
         { label: 'All Earbuds Collection', path: '/products', badge: 'Collection' },
-        { label: 'rocKo Buds Pro (Master Studio)', path: '/product/rocko-buds-pro', badge: 'Flagship' },
-        { label: 'rocKo Air Pro (Haute Obsidian)', path: '/product/rocko-air-pro', badge: 'Luxe' },
-        { label: 'rocKo Neo (Pure Pearl)', path: '/product/rocko-neo', badge: 'Minimal' },
-        { label: 'rocKo GameX (Chroma Esports)', path: '/product/rocko-gamex', badge: 'Esports' },
+        { label: 'Aud Buds Pro (Master Studio)', path: '/product/Aud-buds-pro', badge: 'Flagship' },
+        { label: 'Aud Air Pro (Haute Obsidian)', path: '/product/Aud-air-pro', badge: 'Luxe' },
+        { label: 'Aud Neo (Pure Pearl)', path: '/product/Aud-neo', badge: 'Minimal' },
+        { label: 'Aud GameX (Chroma Esports)', path: '/product/Aud-gamex', badge: 'Esports' },
       ]
     },
     { name: 'About', path: '/about' },
@@ -90,9 +90,9 @@ const Navbar = () => {
         )}
         <div className={`max-w-[1240px] mx-auto px-5 sm:px-6 flex items-center justify-between ${scrolled ? 'py-3.5' : 'py-3.5'}`}>
           
-          {/* Logo - Official Dark-Ink rocKo Brand Logo */}
+          {/* Logo - Official Dark-Ink Aud Brand Logo */}
           <Link to="/" className="flex items-center group">
-            <RockoLogo className="h-7 sm:h-8 w-auto" variant="dark" />
+            <AudLogo className="h-7 sm:h-8 w-auto" variant="dark" />
           </Link>
 
           {/* Center Navigation Links */}
@@ -206,7 +206,7 @@ const Navbar = () => {
               <Search className="w-4 h-4 text-[#e11d1d]" />
               <input
                 type="text"
-                placeholder="Search rocKo models (Buds Pro, Air Pro, Neo, GameX)..."
+                placeholder="Search Aud models (Buds Pro, Air Pro, Neo, GameX)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus

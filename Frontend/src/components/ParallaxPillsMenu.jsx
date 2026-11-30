@@ -4,16 +4,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ShoppingBag } from 'lucide-react';
 
 /**
- * Parallax Pills mobile navigation menu for rocKo.
+ * Parallax Pills mobile navigation menu for Aud.
  * Renders bouncy labeled pills that drift smoothly with cursor / touch movement.
  */
 const PILL_ITEMS = [
   { label: 'Home', path: '/', tag: '01', tilt: -2.5, depth: 0.9 },
   { label: 'All Earbuds', path: '/products', tag: 'Collection', tilt: 2, depth: 1.25 },
-  { label: 'rocKo Buds Pro', path: '/product/rocko-buds-pro', tag: 'Flagship', tilt: -1.5, depth: 1.1 },
-  { label: 'rocKo Air Pro', path: '/product/rocko-air-pro', tag: '-44dB ANC', tilt: 2.5, depth: 0.8 },
-  { label: 'rocKo Neo', path: '/product/rocko-neo', tag: 'Compact', tilt: -2, depth: 1.35 },
-  { label: 'rocKo GameX', path: '/product/rocko-gamex', tag: '24ms', tilt: 1.5, depth: 1.0 },
+  { label: 'Aud Buds Pro', path: '/product/Aud-buds-pro', tag: 'Flagship', tilt: -1.5, depth: 1.1 },
+  { label: 'Aud Air Pro', path: '/product/Aud-air-pro', tag: '-44dB ANC', tilt: 2.5, depth: 0.8 },
+  { label: 'Aud Neo', path: '/product/Aud-neo', tag: 'Compact', tilt: -2, depth: 1.35 },
+  { label: 'Aud GameX', path: '/product/Aud-gamex', tag: '24ms', tilt: 1.5, depth: 1.0 },
   { label: 'About', path: '/about', tag: 'Brand', tilt: -1, depth: 1.2 },
   { label: 'Support & Warranty', path: '/contact#warranty', tag: 'Care', tilt: 2, depth: 0.85 },
   { label: 'Contact', path: '/contact', tag: 'Help', tilt: -2.5, depth: 1.15 },
@@ -50,7 +50,7 @@ const ParallaxPillsMenu = ({ isOpen, onClose, cartCount }) => {
               <div className="inline-flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#e11d1d]" />
                 <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-zinc-500">
-                  rocKo Menu
+                  Aud Menu
                 </span>
               </div>
               <span className="text-[10.5px] font-mono text-zinc-400">

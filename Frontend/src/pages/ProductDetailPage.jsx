@@ -480,7 +480,7 @@ const ProductDetailPage = () => {
                 Customer Reviews
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Real feedback from rockO listeners
+                Real feedback from Aud listeners
               </p>
             </div>
             {isLoggedIn ? (

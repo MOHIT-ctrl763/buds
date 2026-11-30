@@ -2,10 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../lib/api';
 
 const DEFAULT_SETTINGS = {
-  brandName: 'rocKo Atelier',
+  brandName: 'Aud',
   announcementText: 'Complimentary White-Glove Delivery & Free Bespoke Laser Engraving on All Orders',
   supportPhone: '1800-267-6621',
-  supportEmail: 'concierge@rocko-audio.com',
+  supportEmail: 'concierge@aud-audio.com',
   deliveryPromise: 'Complimentary 48H White-Glove Delivery',
   maintenanceMode: false,
 };

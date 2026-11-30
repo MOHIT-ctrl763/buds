@@ -113,10 +113,10 @@ const Hero = () => {
   // Determine weights for each of the 5 real multi-angle photos
   const bottomWeight = rot.x < -14 ? Math.min(1, (-14 - rot.x) / 14) : 0;
   const sideViews = [
-    { src: podFront, target: 0, alt: 'rocKo Pods Front View' },
-    { src: podRight, target: 90, alt: 'rocKo Pods Right Side View' },
-    { src: podBack, target: 180, alt: 'rocKo Pods Back View' },
-    { src: podLeft, target: 270, alt: 'rocKo Pods Left Side View' },
+    { src: podFront, target: 0, alt: 'Aud Pods Front View' },
+    { src: podRight, target: 90, alt: 'Aud Pods Right Side View' },
+    { src: podBack, target: 180, alt: 'Aud Pods Back View' },
+    { src: podLeft, target: 270, alt: 'Aud Pods Left Side View' },
   ];
 
   // Subtle 3D tilt around the nearest cardinal face so it feels truly dimensional without going edge-on
@@ -134,7 +134,7 @@ const Hero = () => {
             <div className="inline-flex items-center gap-2.5 mb-4 sm:mb-5">
               <span className="w-2 h-2 rounded-full bg-[#e11d1d]" />
               <span className="text-[11px] font-bold tracking-[0.22em] text-zinc-500 uppercase">
-                rocKo Wireless Audio
+                Aud Wireless Audio
               </span>
             </div>
 
@@ -239,7 +239,7 @@ const Hero = () => {
 
                 <img
                   src={podBottom}
-                  alt="rocKo Pods USB-C Base View"
+                  alt="Aud Pods USB-C Base View"
                   draggable={false}
                   style={{ opacity: bottomWeight }}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-[0_28px_45px_rgba(0,0,0,0.85)]"

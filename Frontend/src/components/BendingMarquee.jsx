@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 
 /**
- * Custom 3D Triptych Bending Marquee tailored for rocKo Haute Acoustics.
+ * Custom 3D Triptych Bending Marquee tailored for Aud Haute Acoustics.
  * Renders a flat center stage flanked by 3D-folded side wings so scrolling
  * marquee bands appear to bend seamlessly around a curved architectural surface.
  */
 const DEFAULT_ROWS = [
   {
     items: [
-      'rocKo',
-      'rocKo BUDS PRO',
-      'rocKo AIR PRO',
-      'rocKo NEO',
-      'rocKo GAMEX',
-      'rocKo — TECHNOLOGY. BEYOND SOUND.',
+      'Aud',
+      'Aud BUDS PRO',
+      'Aud AIR PRO',
+      'Aud NEO',
+      'Aud GAMEX',
+      'Aud — TECHNOLOGY. BEYOND SOUND.',
     ],
     separator: '✦',
     direction: 'left',
@@ -26,7 +26,7 @@ const DEFAULT_ROWS = [
 
 const MarqueeTrack = ({ row, paused, offsetClass = '' }) => {
   const repeated = [...row.items, ...row.items, ...row.items, ...row.items];
-  const animName = row.direction === 'right' ? 'rocko-marquee-right' : 'rocko-marquee-left';
+  const animName = row.direction === 'right' ? 'Aud-marquee-right' : 'Aud-marquee-left';
 
   return (
     <div className={`overflow-hidden whitespace-nowrap py-3 sm:py-3.5 ${row.bandBg}`}>
@@ -46,7 +46,7 @@ const MarqueeTrack = ({ row, paused, offsetClass = '' }) => {
             </span>
             <span
               className={`text-xs sm:text-sm inline-block transition-transform duration-500 ${row.sepColor}`}
-              style={{ animation: 'rocko-sway 3.2s ease-in-out infinite' }}
+              style={{ animation: 'Aud-sway 3.2s ease-in-out infinite' }}
             >
               {row.separator}
             </span>
@@ -64,15 +64,15 @@ const BendingMarquee = ({ rows = DEFAULT_ROWS, bend = 36 }) => {
     <section className="relative py-10 sm:py-14 bg-[#f6f6f7] overflow-hidden select-none">
       {/* Keyframes for smooth GPU-accelerated marquee & separator sway */}
       <style>{`
-        @keyframes rocko-marquee-left {
+        @keyframes Aud-marquee-left {
           0% { transform: translate3d(0%, 0, 0); }
           100% { transform: translate3d(-50%, 0, 0); }
         }
-        @keyframes rocko-marquee-right {
+        @keyframes Aud-marquee-right {
           0% { transform: translate3d(-50%, 0, 0); }
           100% { transform: translate3d(0%, 0, 0); }
         }
-        @keyframes rocko-sway {
+        @keyframes Aud-sway {
           0%, 100% { transform: rotate(-12deg) scale(1); }
           50% { transform: rotate(12deg) scale(1.15); }
         }

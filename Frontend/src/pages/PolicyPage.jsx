@@ -52,7 +52,7 @@ const POLICY_CONFIG = {
       },
       {
         heading: '4. Warranty & Authenticity',
-        body: 'All rocKo hardware carries our standard manufacturer warranty against manufacturing defects. Physical damage, liquid damage beyond IPX rating, or unauthorized repairs are not covered.',
+        body: 'All Aud hardware carries our standard manufacturer warranty against manufacturing defects. Physical damage, liquid damage beyond IPX rating, or unauthorized repairs are not covered.',
       },
       {
         heading: '5. Governing Law',

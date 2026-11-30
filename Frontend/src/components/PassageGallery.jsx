@@ -5,8 +5,8 @@ import { heroExact, lifestyleExact, products } from '../data/products';
 
 const GALLERY_FRAMES = [
   {
-    id: 'rocko-signature',
-    title: 'rocKo Signature Case',
+    id: 'Aud-signature',
+    title: 'Aud Signature Case',
     subtitle: 'Two-Tone Pearl & Matte Obsidian',
     tag: 'Flagship Hardware',
     image: heroExact,
@@ -50,8 +50,8 @@ const GALLERY_FRAMES = [
     side: 'left',
   },
   {
-    id: 'rocko-atelier',
-    title: 'rocKo Sound Experience',
+    id: 'Aud-atelier',
+    title: 'Aud Sound Experience',
     subtitle: 'Designed for a Smarter Tomorrow',
     tag: 'Haute Acoustics',
     image: lifestyleExact,
@@ -119,10 +119,10 @@ const PassageGallery = () => {
               <div className="w-10 h-[1px] bg-gradient-to-r from-[#e11d1d]/60 to-transparent" />
             </div>
             <h2 className="text-2xl sm:text-[36px] font-black text-white tracking-tight font-display">
-              Glide Through <span className="text-[#e11d1d]">rocKo</span> Pods
+              Glide Through <span className="text-[#e11d1d]">Aud</span> Pods
             </h2>
             <p className="text-xs sm:text-sm text-gray-400 mt-1 max-w-lg">
-              Move your cursor or scroll inside the tunnel to glide through the complete rocKo acoustic collection.
+              Move your cursor or scroll inside the tunnel to glide through the complete Aud acoustic collection.
             </p>
           </div>
 

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import RockoLogo from './RockoLogo';
+import AudLogo from './RockoLogo';
 
 /**
  * Custom Eye-Blink Preloader inspired by the segmented angular LED eyes
- * on the uploaded earbuds case, styled for rocKo.
+ * on the uploaded earbuds case, styled for Aud.
  */
 const Preloader = ({ duration = 1850, onComplete }) => {
   const [progress, setProgress] = useState(0);
@@ -46,7 +46,7 @@ const Preloader = ({ duration = 1850, onComplete }) => {
     >
       {/* Keyframes for realistic segmented LED eye blink */}
       <style>{`
-        @keyframes rocko-eye-blink {
+        @keyframes Aud-eye-blink {
           0%, 14%, 24%, 64%, 74%, 100% {
             transform: scaleY(1);
             opacity: 1;
@@ -56,7 +56,7 @@ const Preloader = ({ duration = 1850, onComplete }) => {
             opacity: 0.7;
           }
         }
-        @keyframes rocko-led-pulse {
+        @keyframes Aud-led-pulse {
           0%, 100% {
             filter: drop-shadow(0 0 8px rgba(225, 29, 29, 0.75));
           }
@@ -64,13 +64,13 @@ const Preloader = ({ duration = 1850, onComplete }) => {
             filter: drop-shadow(0 0 18px rgba(225, 29, 29, 1));
           }
         }
-        .rocko-eye-lid {
+        .Aud-eye-lid {
           transform-box: fill-box;
           transform-origin: center;
-          animation: rocko-eye-blink 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          animation: Aud-eye-blink 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
-        .rocko-eye-glow {
-          animation: rocko-led-pulse 1.4s ease-in-out infinite;
+        .Aud-eye-glow {
+          animation: Aud-led-pulse 1.4s ease-in-out infinite;
         }
       `}</style>
 
@@ -78,7 +78,7 @@ const Preloader = ({ duration = 1850, onComplete }) => {
         {/* Segmented Angular Earbud LED Eyes */}
         <svg
           viewBox="0 0 260 90"
-          className="w-56 sm:w-64 h-auto mb-6 rocko-eye-glow"
+          className="w-56 sm:w-64 h-auto mb-6 Aud-eye-glow"
           aria-hidden="true"
         >
           <defs>
@@ -98,7 +98,7 @@ const Preloader = ({ duration = 1850, onComplete }) => {
             strokeWidth="2"
           />
           <g clipPath="url(#left-eye-socket)">
-            <g className="rocko-eye-lid">
+            <g className="Aud-eye-lid">
               {/* Outer segmented arc */}
               <circle
                 cx="64"
@@ -132,7 +132,7 @@ const Preloader = ({ duration = 1850, onComplete }) => {
             strokeWidth="2"
           />
           <g clipPath="url(#right-eye-socket)">
-            <g className="rocko-eye-lid">
+            <g className="Aud-eye-lid">
               {/* Outer segmented arc */}
               <circle
                 cx="196"
@@ -159,8 +159,8 @@ const Preloader = ({ duration = 1850, onComplete }) => {
           </g>
         </svg>
 
-        {/* Crisp Light-variant rocKo Logo (visible on dark preloader) */}
-        <RockoLogo className="h-10 sm:h-12 w-auto" variant="light" />
+        {/* Crisp Light-variant Aud Logo (visible on dark preloader) */}
+        <AudLogo className="h-10 sm:h-12 w-auto" variant="light" />
 
         {/* Minimal Progress Bar */}
         <div className="mt-6 w-48 sm:w-56">

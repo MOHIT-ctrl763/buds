@@ -32,7 +32,7 @@ export const AdminProvider = ({ children }) => {
   );
   const [adminUser, setAdminUser] = useState({
     name: 'Mohit Porwal',
-    email: 'mohit@rocko-audio.com',
+    email: 'mohit@Aud-audio.com',
     role: 'superadmin',
   });
   const [loading, setLoading] = useState(false);

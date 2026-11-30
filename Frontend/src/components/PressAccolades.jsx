@@ -9,7 +9,7 @@ const accolades = [
     rating: 5
   },
   {
-    quote: "rocKo sets an exhilarating benchmark for active silence and micro-harmonic vocal warmth.",
+    quote: "Aud sets an exhilarating benchmark for active silence and micro-harmonic vocal warmth.",
     publication: "WIRED",
     author: "Acoustic Gear of the Year",
     rating: 5

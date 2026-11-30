@@ -59,7 +59,7 @@ const AdminShell = () => {
             </div>
             <div>
               <span className="text-[10px] font-bold tracking-[0.22em] text-[#e11d1d] uppercase block">
-                rocKo Atelier
+                Aud
               </span>
               <span className="text-[15px] font-bold text-[#111113] tracking-tight">
                 Super Admin
@@ -123,7 +123,7 @@ const AdminShell = () => {
       <div className="lg:hidden fixed top-0 inset-x-0 z-40 bg-white border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-[#e11d1d]" />
-          <span className="font-bold text-sm text-[#111113]">rocKo Super Admin</span>
+          <span className="font-bold text-sm text-[#111113]">Aud Super Admin</span>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

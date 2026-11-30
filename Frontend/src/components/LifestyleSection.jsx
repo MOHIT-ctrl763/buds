@@ -50,7 +50,7 @@ const LifestyleSection = () => {
             <div className="lg:col-span-5 relative h-[320px] sm:h-[400px] lg:h-[460px] bg-black overflow-hidden">
               <img
                 src={lifestyleExact}
-                alt="rocKo Sound Experience"
+                alt="Aud Sound Experience"
                 className="w-full h-full object-cover object-center filter contrast-[1.04]"
               />
             </div>
@@ -60,7 +60,7 @@ const LifestyleSection = () => {
               <div className="inline-flex items-center gap-2 mb-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#e11d1d]" />
                 <span className="text-[11px] font-bold tracking-[0.22em] text-zinc-500 uppercase">
-                  rocKo Sound Experience
+                  Aud Sound Experience
                 </span>
               </div>
 
@@ -71,7 +71,7 @@ const LifestyleSection = () => {
               </h2>
 
               <p className="text-xs sm:text-[14px] text-zinc-600 leading-relaxed mb-8 max-w-sm font-normal">
-                At rocKo, we believe in more than just sound. We believe in innovation, style and a better listening experience — every day, everywhere.
+                At Aud, we believe in more than just sound. We believe in innovation, style and a better listening experience — every day, everywhere.
               </p>
 
               <Link

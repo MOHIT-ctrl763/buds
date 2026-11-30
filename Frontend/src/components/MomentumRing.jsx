@@ -5,8 +5,8 @@ import { heroExact, lifestyleExact, products } from '../data/products';
 
 const RING_ITEMS = [
   {
-    id: 'rocko-signature',
-    name: 'rocKo Signature',
+    id: 'Aud-signature',
+    name: 'Aud Signature',
     edition: 'Two-Tone Pearl & Obsidian',
     price: '₹2,799',
     spec: '13.2mm Titanium • -44dB ANC',
@@ -50,8 +50,8 @@ const RING_ITEMS = [
     link: `/product/${products[3].id}`,
   },
   {
-    id: 'rocko-atelier',
-    name: 'rocKo Sound Experience',
+    id: 'Aud-atelier',
+    name: 'Aud Sound Experience',
     edition: 'Atelier Acoustic Philosophy',
     price: 'Limited Batch',
     spec: 'Bluetooth 5.4 • LDAC Hi-Res',
@@ -170,10 +170,10 @@ const MomentumRing = () => {
               <div className="w-10 h-[1px] bg-gradient-to-r from-[#e11d1d]/60 to-transparent" />
             </div>
             <h2 className="text-2xl sm:text-[36px] font-black text-white tracking-tight font-display">
-              <span className="text-[#e11d1d]">rocKo</span> Precision Ring
+              <span className="text-[#e11d1d]">Aud</span> Precision Ring
             </h2>
             <p className="text-xs sm:text-sm text-gray-400 mt-1 max-w-lg">
-              Flick or scroll the vertical reel — it blurs with momentum and clicks into place on every rocKo creation.
+              Flick or scroll the vertical reel — it blurs with momentum and clicks into place on every Aud creation.
             </p>
           </div>
 

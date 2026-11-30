@@ -5,7 +5,7 @@ import { heroExact, products } from '../data/products';
 const PINNED_NOTES = [
   {
     id: 'band',
-    label: 'rocKo Signature Band',
+    label: 'Aud Signature Band',
     detail: 'Precision-milled matte obsidian center band with magnetic hall-sensor hinge.',
     x: 50,
     y: 44,
@@ -39,8 +39,8 @@ const PINNED_NOTES = [
 
 const POD_MODELS = [
   {
-    id: 'rocko-signature',
-    name: 'rocKo Signature',
+    id: 'Aud-signature',
+    name: 'Aud Signature',
     subtitle: 'Flagship Two-Tone Case',
     image: heroExact,
     isHeroCutout: true,
@@ -157,7 +157,7 @@ const SpinViewer = () => {
               <div className="w-10 h-[1px] bg-gradient-to-r from-[#e11d1d]/60 to-transparent" />
             </div>
             <h2 className="text-2xl sm:text-[36px] font-black text-white tracking-tight font-display">
-              Spin Your <span className="text-[#e11d1d]">rocKo</span> Pods
+              Spin Your <span className="text-[#e11d1d]">Aud</span> Pods
             </h2>
             <p className="text-xs sm:text-sm text-gray-400 mt-1 max-w-lg">
               Drag to rotate with real-time momentum physics, or tap any pinned engineering note to inspect the architecture.

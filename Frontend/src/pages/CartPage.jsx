@@ -28,7 +28,7 @@ const CartPage = () => {
     } catch (err) {
       setDiscountPercent(0);
       setAppliedPromo(null);
-      setPromoError(err.message || 'Invalid coupon code. Try ROCKO20');
+      setPromoError(err.message || 'Invalid coupon code. Try Aud20');
     } finally {
       setPromoLoading(false);
     }
@@ -172,7 +172,7 @@ const CartPage = () => {
               {/* Promo Form */}
               <form onSubmit={applyPromo} className="mb-5">
                 <span className="text-[11px] text-[#e11d1d] uppercase tracking-wider block mb-1.5 font-bold">
-                  Privilege Code (Use: ROCKO20)
+                  Privilege Code (Use: Aud20)
                 </span>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">

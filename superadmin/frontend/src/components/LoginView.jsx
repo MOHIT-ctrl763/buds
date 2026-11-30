@@ -4,7 +4,7 @@ import { useAdmin } from '../context/AdminContext';
 
 const LoginView = () => {
   const { login } = useAdmin();
-  const [email, setEmail] = useState('mohit@rocko-audio.com');
+  const [email, setEmail] = useState('mohit@Aud-audio.com');
   const [password, setPassword] = useState('Admin@123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +31,7 @@ const LoginView = () => {
           </div>
           <div>
             <span className="text-[10px] font-bold tracking-[0.22em] text-[#e11d1d] uppercase block">
-              rocKo Atelier
+              Aud
             </span>
             <h1 className="text-lg font-bold text-[#111113]">Super Admin Portal</h1>
           </div>

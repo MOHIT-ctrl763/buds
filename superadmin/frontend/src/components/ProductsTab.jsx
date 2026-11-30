@@ -147,7 +147,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     setUploadingSlot(`img-${slotIndex}`);
     setMediaError('');
     try {
-      const url = await adminApi.uploadToImageKit(file, '/rocko-products/images');
+      const url = await adminApi.uploadToImageKit(file, '/Aud-products/images');
       setForm((prev) => {
         const nextImages = [...prev.images];
         nextImages[slotIndex] = url;
@@ -165,7 +165,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     setUploadingSlot(`hl-${slotIndex}`);
     setMediaError('');
     try {
-      const url = await adminApi.uploadToImageKit(file, '/rocko-products/highlights');
+      const url = await adminApi.uploadToImageKit(file, '/Aud-products/highlights');
       setForm((prev) => {
         const next = [...prev.highlightImages];
         next[slotIndex] = url;
@@ -183,7 +183,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
     setUploadingSlot('video');
     setMediaError('');
     try {
-      const url = await adminApi.uploadToImageKit(file, '/rocko-products/videos');
+      const url = await adminApi.uploadToImageKit(file, '/Aud-products/videos');
       setForm((prev) => ({ ...prev, videoUrl: url }));
     } catch (err) {
       setMediaError(err.message || 'Video upload failed');
@@ -385,7 +385,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
                               ? 'bg-red-50 text-[#e11d1d] border-red-200'
                               : 'bg-zinc-100 text-zinc-400 border-zinc-200'
                           }`}
-                          title="Toggle visibility in Explore rocKo Lineup section"
+                          title="Toggle visibility in Explore Aud Lineup section"
                         >
                           {product.showInLineup !== false ? 'In Lineup' : 'Off Lineup'}
                         </button>
@@ -423,7 +423,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
           <div className="bg-white rounded-2xl border border-zinc-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 mb-5">
               <h2 className="text-lg font-bold text-[#111113]">
-                {editingId ? 'Edit Product' : 'Add New Product to rocKo Catalog'}
+                {editingId ? 'Edit Product' : 'Add New Product to Aud Catalog'}
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
@@ -442,7 +442,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="e.g. rocKo Studio Max"
+                    placeholder="e.g. Aud Studio Max"
                     className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#e11d1d]"
                   />
                 </div>
@@ -875,7 +875,7 @@ const ProductsTab = ({ initialOpenAdd = false }) => {
                   className="accent-[#e11d1d]"
                 />
                 <span className="font-semibold text-[#111113]">
-                  Show in Homepage "Explore rocKo Lineup" Deck
+                  Show in Homepage "Explore Aud Lineup" Deck
                 </span>
               </label>
 

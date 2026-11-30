@@ -44,7 +44,7 @@ const OverviewTab = ({ onNavigate }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold tracking-[0.22em] text-[#e11d1d] uppercase">
-            rocKo Atelier Command
+            Aud Command
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#111113] mt-0.5">
             Executive Overview

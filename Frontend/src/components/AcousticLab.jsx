@@ -51,7 +51,7 @@ const AcousticLab = () => {
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="text-[11px] font-bold tracking-[0.28em] text-[#e11d1d] uppercase flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#e11d1d]" />
-              rocKo ACOUSTIC LABORATORY
+              Aud ACOUSTIC LABORATORY
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight font-display">

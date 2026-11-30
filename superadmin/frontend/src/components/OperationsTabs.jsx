@@ -63,7 +63,7 @@ const OperationsTabs = () => {
     ctaLink: '/products',
     badge: '',
     bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
-    watermark: 'rocKo',
+    watermark: 'Aud',
     image: '',
   });
 
@@ -71,7 +71,7 @@ const OperationsTabs = () => {
     if (!file) return;
     setUploadingSlideImg(true);
     try {
-      const url = await adminApi.uploadToImageKit(file, '/rocko-carousel');
+      const url = await adminApi.uploadToImageKit(file, '/Aud-carousel');
       setSlideForm((prev) => ({ ...prev, image: url }));
     } catch (err) {
       alert(err.message || 'Image upload failed');
@@ -97,12 +97,12 @@ const OperationsTabs = () => {
       ctaLink: '/products',
       badge: '',
       bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
-      watermark: 'rocKo',
+      watermark: 'Aud',
       image: '',
     });
   };
   const [settingsForm, setSettingsForm] = useState({
-    brandName: 'rocKo Atelier',
+    brandName: 'Aud',
     announcementText: '',
     supportPhone: '',
     supportEmail: '',
@@ -113,7 +113,7 @@ const OperationsTabs = () => {
   useEffect(() => {
     if (settings) {
       setSettingsForm({
-        brandName: settings.brandName || 'rocKo Atelier',
+        brandName: settings.brandName || 'Aud',
         announcementText: settings.announcementText || '',
         supportPhone: settings.supportPhone || '',
         supportEmail: settings.supportEmail || '',
@@ -127,7 +127,7 @@ const OperationsTabs = () => {
     if (!file) return;
     setUploadingReel(true);
     try {
-      const url = await adminApi.uploadToImageKit(file, '/rocko-reels');
+      const url = await adminApi.uploadToImageKit(file, '/Aud-reels');
       setVideoForm((prev) => ({ ...prev, videoUrl: url }));
     } catch (err) {
       alert(err.message || 'Video upload failed');
@@ -227,7 +227,7 @@ const OperationsTabs = () => {
                       ctaLink: '/products',
                       badge: '',
                       bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
-                      watermark: 'rocKo',
+                      watermark: 'Aud',
                       image: '',
                     });
                   }}
@@ -312,7 +312,7 @@ const OperationsTabs = () => {
                 type="text"
                 value={slideForm.watermark}
                 onChange={(e) => setSlideForm({ ...slideForm, watermark: e.target.value })}
-                placeholder="Watermark (rocKo)"
+                placeholder="Watermark (Aud)"
                 className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
               />
             </div>
@@ -383,7 +383,7 @@ const OperationsTabs = () => {
                           ctaLink: slide.ctaLink || '/products',
                           badge: slide.badge || '',
                           bgClass: slide.bgClass || 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
-                          watermark: slide.watermark || 'rocKo',
+                          watermark: slide.watermark || 'Aud',
                           image: slide.image || '',
                         });
                       }}

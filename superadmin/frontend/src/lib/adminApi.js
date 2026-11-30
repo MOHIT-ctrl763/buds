@@ -136,7 +136,7 @@ export const adminApi = {
 
   // ImageKit Media Auth & Direct Browser Upload
   getImageKitAuth: () => request('/media/imagekit-auth'),
-  uploadToImageKit: async (file, folder = '/rocko-products') => {
+  uploadToImageKit: async (file, folder = '/Aud-products') => {
     if (file.size > 25 * 1024 * 1024) {
       throw new Error('File is larger than 25MB (ImageKit free plan limit). Please compress the video or paste a direct URL.');
     }

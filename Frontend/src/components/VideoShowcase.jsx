@@ -212,7 +212,7 @@ const VideoShowcase = ({ clips: propClips }) => {
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#e11d1d]" />
             <span className="text-[11px] font-bold tracking-[0.22em] text-zinc-500 uppercase">
-              rocKo In Motion
+              Aud In Motion
             </span>
           </div>
           <h2 className="text-2xl sm:text-[34px] font-extrabold text-[#111113] font-display tracking-[-0.025em]">

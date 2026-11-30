@@ -43,7 +43,7 @@ const Newsletter = () => {
 
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                  Join the rocKo Community
+                  Join the Aud Community
                 </h3>
                 <p className="text-xs sm:text-[13px] text-zinc-400 mt-0.5">
                   Get early access to new drops, firmware updates, and exclusive offers.
@@ -76,7 +76,7 @@ const Newsletter = () => {
               {subscribed && (
                 <p className="text-[11px] text-emerald-400 mt-2 flex items-center gap-1.5 pl-3">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  Your VIP invitation has been dispatched. Welcome to rocKo Atelier.
+                  Your VIP invitation has been dispatched. Welcome to Aud.
                 </p>
               )}
             </form>

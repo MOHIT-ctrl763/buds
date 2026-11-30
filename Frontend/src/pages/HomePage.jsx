@@ -26,7 +26,7 @@ const HomePage = () => {
       {/* 5. Lifestyle "Designed for a Smarter Tomorrow" Atelier Section */}
       <LifestyleSection />
 
-      {/* 5.5. Fanned Card Spread of rocKo Pods */}
+      {/* 5.5. Fanned Card Spread of Aud Pods */}
       <CardSpread />
 
       {/* 6. 4-Clip Video Reels Showcase (Super Admin ready) */}

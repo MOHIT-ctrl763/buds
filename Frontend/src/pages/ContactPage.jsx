@@ -63,18 +63,18 @@ const ContactPage = () => {
   const faqs = [
     {
       q: 'How does the 3-Year White-Glove Guarantee operate?',
-      a: 'All purchases from rocKo Atelier register automatically. Should you experience any acoustic variance or driver degradation within 3 years, our private concierge will arrange doorstep collection and dispatch a certified replacement within 48 hours.'
+      a: 'All purchases from Aud register automatically. Should you experience any acoustic variance or driver degradation within 3 years, our private concierge will arrange doorstep collection and dispatch a certified replacement within 48 hours.'
     },
     {
       q: 'What is the 30-Day In-Home Audition policy?',
-      a: 'Acoustics are deeply intimate. We invite you to experience rocKo in your personal environment for 30 days. If the acoustic staging does not exceed your expectations, our concierge will handle complimentary returns and provide a full refund.'
+      a: 'Acoustics are deeply intimate. We invite you to experience Aud in your personal environment for 30 days. If the acoustic staging does not exceed your expectations, our concierge will handle complimentary returns and provide a full refund.'
     },
     {
       q: 'Can I request bespoke laser engraving after placing an order?',
       a: 'Yes. If your creation has not entered laser calibration, contact our Concierge Desk within 2 hours of placing your order with your chosen initials or text.'
     },
     {
-      q: 'Are rocKo drivers compatible with Apple, Android, Windows & macOS?',
+      q: 'Are Aud drivers compatible with Apple, Android, Windows & macOS?',
       a: 'Yes, our Bluetooth 5.4 DSP supports LDAC, AAC, aptX, and SBC protocols with automatic low-latency handoff across iOS, Android, and macOS workstations.'
     }
   ];
@@ -87,7 +87,7 @@ const ContactPage = () => {
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-[11px] font-bold tracking-[0.28em] text-[#e11d1d] uppercase flex items-center justify-center gap-1.5 mb-2">
             <Sparkles className="w-3.5 h-3.5 text-[#e11d1d]" />
-            rocKo CONCIERGE & CARE
+            Aud CONCIERGE & CARE
           </span>
           <h1 className="text-3xl sm:text-5xl font-black text-[#111113] mt-1 mb-4 font-display">
             How May We Assist You?
@@ -136,7 +136,7 @@ const ContactPage = () => {
                 <span>Live Bespoke Order Tracking</span>
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Enter your Acquisition ID (e.g. ROCKO-VIP-XXXXXX) to check real-time fulfillment status.
+                Enter your Acquisition ID (e.g. Aud-VIP-XXXXXX) to check real-time fulfillment status.
               </p>
             </div>
             <form onSubmit={handleTrackOrder} className="flex items-center gap-2 w-full md:w-auto">
@@ -144,7 +144,7 @@ const ContactPage = () => {
                 type="text"
                 value={trackId}
                 onChange={(e) => setTrackId(e.target.value.toUpperCase())}
-                placeholder="ROCKO-VIP-XXXXXX"
+                placeholder="Aud-VIP-XXXXXX"
                 className="flex-1 md:w-56 bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase focus:outline-none focus:border-[#e11d1d]"
               />
               <button
@@ -242,7 +242,7 @@ const ContactPage = () => {
                     type="text"
                     value={formData.orderId}
                     onChange={(e) => setFormData({ ...formData, orderId: e.target.value })}
-                    placeholder="ROCKO-VIP-XXXXXX"
+                    placeholder="Aud-VIP-XXXXXX"
                     className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs text-[#111113] focus:outline-none focus:border-[#e11d1d]"
                   />
                 </div>
