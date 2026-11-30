@@ -1,20 +1,19 @@
 import React from 'react';
-import audLogo from '../assets/images/aud-logo.png';
 
-const AudLogo = ({ className = 'h-8 w-24', variant = 'dark' }) => {
+const RockoLogo = ({ className = 'h-7 w-auto', variant = 'dark' }) => {
+  const textColor = variant === 'light' ? 'text-white' : 'text-[#111113]';
   return (
-    <div className="inline-flex items-center justify-center overflow-hidden group">
-      <img
-        src={audLogo}
-        alt="Aud"
-        className={`${className} object-cover scale-[1.9] select-none transition-transform duration-300 group-hover:scale-[2.0] ${
-          variant === 'light'
-            ? 'mix-blend-screen'
-            : 'invert mix-blend-multiply'
-        }`}
-      />
+    <div
+      className={`inline-flex items-center select-none group transition-transform duration-300 group-hover:scale-[1.03] ${className}`}
+      aria-label="Aud"
+    >
+      <span
+        className={`font-display font-black tracking-[-0.05em] text-2xl sm:text-[26px] leading-none ${textColor}`}
+      >
+        Aud<span className="text-[#e11d1d]">.</span>
+      </span>
     </div>
   );
 };
 
-export default AudLogo;
+export default RockoLogo;

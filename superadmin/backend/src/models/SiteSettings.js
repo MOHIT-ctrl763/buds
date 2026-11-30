@@ -9,7 +9,7 @@ const siteSettingsSchema = new mongoose.Schema(
       default: 'Complimentary White-Glove Delivery & Free Bespoke Laser Engraving on All Orders',
     },
     supportPhone: { type: String, default: '1800-267-6621' },
-    supportEmail: { type: String, default: 'concierge@aud-audio.com' },
+    supportEmail: { type: String, default: 'support@aud-audio.com' },
     deliveryPromise: { type: String, default: 'Complimentary 48H White-Glove Delivery' },
     maintenanceMode: { type: Boolean, default: false },
   },

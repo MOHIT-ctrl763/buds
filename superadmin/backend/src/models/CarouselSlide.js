@@ -13,7 +13,7 @@ const carouselSlideSchema = new mongoose.Schema(
       type: String,
       default: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
     },
-    watermark: { type: String, trim: true, default: 'rocKo' },
+    watermark: { type: String, trim: true, default: 'Aud' },
     image: { type: String, required: true, trim: true },
     isActive: { type: Boolean, default: true },
   },

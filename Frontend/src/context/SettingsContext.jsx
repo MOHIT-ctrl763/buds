@@ -5,7 +5,7 @@ const DEFAULT_SETTINGS = {
   brandName: 'Aud',
   announcementText: 'Complimentary White-Glove Delivery & Free Bespoke Laser Engraving on All Orders',
   supportPhone: '1800-267-6621',
-  supportEmail: 'concierge@aud-audio.com',
+  supportEmail: 'support@aud-audio.com',
   deliveryPromise: 'Complimentary 48H White-Glove Delivery',
   maintenanceMode: false,
 };

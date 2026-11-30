@@ -21,7 +21,7 @@ export const subscribe = async (req, res, next) => {
       return res.status(200).json({
         success: true,
         alreadySubscribed: true,
-        message: 'Your VIP invitation has been dispatched. Welcome to rocKo Atelier.',
+        message: 'Your VIP invitation has been dispatched. Welcome to Aud Atelier.',
         data: existing,
       });
     }
@@ -29,7 +29,7 @@ export const subscribe = async (req, res, next) => {
     const subscriber = await NewsletterSubscriber.create({ email: normalized });
     res.status(201).json({
       success: true,
-      message: 'Your VIP invitation has been dispatched. Welcome to rocKo Atelier.',
+      message: 'Your VIP invitation has been dispatched. Welcome to Aud Atelier.',
       data: subscriber,
     });
   } catch (err) {

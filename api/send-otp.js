@@ -52,10 +52,10 @@ export default async function handler(req, res) {
     await transporter.sendMail({
       from: smtpFrom,
       to: cleanEmail,
-      subject: 'Your rocKo Ear Buds Verification OTP',
+      subject: 'Your Aud Earbuds Verification OTP',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e4e4e7; border-radius: 16px;">
-          <h2 style="color: #111113; margin: 0 0 8px;">rocKo Email Verification</h2>
+          <h2 style="color: #111113; margin: 0 0 8px;">Aud Email Verification</h2>
           <p style="color: #52525b; font-size: 14px; margin: 0 0 20px;">
             Use the 6-digit OTP below to verify your email address. It is valid for 10 minutes.
           </p>

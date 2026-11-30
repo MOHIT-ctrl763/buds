@@ -2,7 +2,7 @@ import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import PromoCode from '../models/PromoCode.js';
 
-const generateOrderId = () => `ROCKO-VIP-${Math.floor(100000 + Math.random() * 900000)}`;
+const generateOrderId = () => `AUD-VIP-${Math.floor(100000 + Math.random() * 900000)}`;
 
 /**
  * POST /api/orders
