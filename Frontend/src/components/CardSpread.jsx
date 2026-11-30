@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Plus, Check } from 'lucide-react';
 import podFront from '../assets/images/pod-3d-front.png';
+import budsProImg from '../assets/images/clean-buds-pro.png';
+import airProImg from '../assets/images/clean-air-pro.png';
+import gamexImg from '../assets/images/clean-gamex.png';
+import neoImg from '../assets/images/clean-neo.png';
 import { api } from '../lib/api';
 import { useCart } from '../context/CartContext';
 
@@ -15,13 +19,11 @@ const CARD_THEMES = [
 ];
 
 const FALLBACK_CARDS = [
-  {
-    id: 'aud-signature',
-    name: 'Aud Signature',
-    price: 2799,
-    color: 'Obsidian',
-    image: podFront,
-  },
+  { id: 'aud-buds-pro', name: 'Aud Buds Pro', price: 1999, color: 'Obsidian', image: budsProImg },
+  { id: 'aud-air-pro', name: 'Aud Air Pro', price: 1499, color: 'Pearl White', image: airProImg },
+  { id: 'aud-signature', name: 'Aud Signature', price: 2799, color: 'Obsidian', image: podFront },
+  { id: 'aud-gamex', name: 'Aud GameX', price: 1799, color: 'Stealth Black', image: gamexImg },
+  { id: 'aud-neo', name: 'Aud Neo', price: 999, color: 'Carbon', image: neoImg },
 ];
 
 const CardSpread = () => {
