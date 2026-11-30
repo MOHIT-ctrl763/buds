@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers } from 'lucide-react';
-import podFront from '../assets/images/pod-3d-front.png';
+import podFront from '../assets/images/pod-3d-front-aud.jpg';
 import { api } from '../lib/api';
 
 const CardSpread = () => {

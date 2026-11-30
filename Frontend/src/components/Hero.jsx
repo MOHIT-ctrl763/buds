@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Play, Sparkles, Volume2 } from 'lucide-react';
-import podFront from '../assets/images/pod-3d-front.png';
+import podFront from '../assets/images/pod-3d-front-aud.jpg';
 import podRight from '../assets/images/pod-3d-right.png';
 import podBack from '../assets/images/pod-3d-back.png';
 import podLeft from '../assets/images/pod-3d-left.png';
