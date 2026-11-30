@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-/* ─── rocKo Crisp Industry Typography & Theme ─── */
+/* ─── Aud Bold & Powerful Tech Style Typography (Space Grotesk + Sora) ─── */
 @theme {
-  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif;
-  --font-sans: "Inter", "Segoe UI", Roboto, -apple-system, sans-serif;
-  --font-body: "Inter", "Segoe UI", Roboto, -apple-system, sans-serif;
-  --font-mono: "Inter", "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Sora", "Inter", sans-serif;
+  --font-sans: "Sora", "Inter", "Segoe UI", sans-serif;
+  --font-body: "Sora", "Inter", "Segoe UI", sans-serif;
+  --font-mono: "Space Grotesk", "Sora", monospace;
 
   --color-crimson: #e11d1d;
   --color-ink: #111113;
@@ -34,8 +34,9 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 p, li, span, label, input, textarea, select, button {
