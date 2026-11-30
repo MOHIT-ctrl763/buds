@@ -171,49 +171,108 @@ const HeroCarousel = () => {
               }}
               className={`w-full shrink-0 h-full relative ${slide.bgClass} text-white flex items-center overflow-hidden cursor-pointer`}
             >
-              {/* Watermark */}
-              <div className="absolute inset-0 flex items-center justify-end pr-4 sm:pr-8 pointer-events-none opacity-[0.07]">
-                <span className="text-[64px] sm:text-[160px] lg:text-[220px] font-black tracking-tighter uppercase leading-none">
-                  {slide.watermark}
-                </span>
-              </div>
-
-              <div className="hidden sm:flex absolute top-3 right-6 items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-bold tracking-[0.2em] uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                <span>{slide.badge}</span>
-              </div>
-
-              {/* Side-by-side even on mobile */}
-              <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-14 grid grid-cols-12 items-center gap-2 sm:gap-6 relative z-10">
-                {/* Left Content */}
-                <div className="col-span-7 md:col-span-6 text-left">
-                  <span className="inline-block text-[8.5px] sm:text-xs font-bold tracking-[0.18em] sm:tracking-[0.24em] uppercase text-white/85 mb-1 sm:mb-2">
-                    {slide.eyebrow}
-                  </span>
-                  <h2 className="text-xl sm:text-5xl lg:text-[58px] font-black tracking-tight leading-[1.05] font-display mb-1.5 sm:mb-3">
-                    {slide.title}
-                  </h2>
-                  <p className="text-[10px] sm:text-base text-white/85 font-medium max-w-md mb-3 sm:mb-6 line-clamp-2">
-                    {slide.subtitle}
-                  </p>
-                  <Link
-                    to={slide.ctaLink}
-                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-7 sm:py-3.5 rounded-lg sm:rounded-xl bg-white text-[#111113] hover:bg-zinc-100 text-[10px] sm:text-sm font-black tracking-wider uppercase shadow-lg transition-transform active:scale-95"
-                  >
-                    <span>{slide.ctaText}</span>
-                    <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
-                  </Link>
-                </div>
-
-                {/* Right Product Image */}
-                <div className="col-span-5 md:col-span-6 flex items-center justify-center">
+              {slide.isFullBanner ? (
+                <>
                   <img
                     src={slide.image}
-                    alt={slide.imageAlt}
-                    className="max-h-[150px] sm:max-h-[320px] lg:max-h-[500px] w-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)] transition-transform duration-500 hover:scale-105"
+                    alt={slide.title || slide.imageAlt || 'Aud Banner'}
+                    className="w-full h-full object-cover object-center"
                   />
-                </div>
-              </div>
+                  {(slide.title || slide.subtitle) ? (
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent flex items-center">
+                      <div className="max-w-[1240px] w-full mx-auto px-5 sm:px-14">
+                        <div className="max-w-xl text-left">
+                          {slide.eyebrow && (
+                            <span className="inline-block text-[9px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85 mb-1.5">
+                              {slide.eyebrow}
+                            </span>
+                          )}
+                          {slide.title && (
+                            <h2 className="text-xl sm:text-5xl lg:text-[56px] font-bold tracking-tight leading-[1.08] font-display mb-1.5 sm:mb-3 uppercase">
+                              {slide.title}
+                            </h2>
+                          )}
+                          {slide.subtitle && (
+                            <p className="text-[11px] sm:text-base text-white/90 font-medium max-w-md mb-3 sm:mb-6 line-clamp-2">
+                              {slide.subtitle}
+                            </p>
+                          )}
+                          {slide.ctaText && (
+                            <Link
+                              to={slide.ctaLink || '/products'}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-7 sm:py-3.5 rounded-lg sm:rounded-xl bg-white text-[#111113] hover:bg-zinc-100 text-[10px] sm:text-sm font-bold tracking-wider uppercase shadow-lg transition-transform active:scale-95"
+                            >
+                              <span>{slide.ctaText}</span>
+                              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    slide.ctaText && (
+                      <Link
+                        to={slide.ctaLink || '/products'}
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute bottom-4 right-4 sm:bottom-8 sm:right-10 z-10 inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl bg-white/95 hover:bg-white text-[#111113] text-[10px] sm:text-xs font-bold tracking-wider uppercase shadow-lg backdrop-blur-sm transition-transform active:scale-95"
+                      >
+                        <span>{slide.ctaText}</span>
+                        <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                      </Link>
+                    )
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* Watermark */}
+                  <div className="absolute inset-0 flex items-center justify-end pr-4 sm:pr-8 pointer-events-none opacity-[0.07]">
+                    <span className="text-[64px] sm:text-[160px] lg:text-[220px] font-black tracking-tighter uppercase leading-none">
+                      {slide.watermark}
+                    </span>
+                  </div>
+
+                  {slide.badge && (
+                    <div className="hidden sm:flex absolute top-3 right-6 items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-bold tracking-[0.2em] uppercase">
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                      <span>{slide.badge}</span>
+                    </div>
+                  )}
+
+                  {/* Side-by-side even on mobile */}
+                  <div className="max-w-[1240px] w-full mx-auto px-4 sm:px-14 grid grid-cols-12 items-center gap-2 sm:gap-6 relative z-10">
+                    {/* Left Content */}
+                    <div className="col-span-7 md:col-span-6 text-left">
+                      <span className="inline-block text-[8.5px] sm:text-xs font-bold tracking-[0.18em] sm:tracking-[0.24em] uppercase text-white/85 mb-1 sm:mb-2">
+                        {slide.eyebrow}
+                      </span>
+                      <h2 className="text-xl sm:text-5xl lg:text-[58px] font-black tracking-tight leading-[1.05] font-display mb-1.5 sm:mb-3">
+                        {slide.title}
+                      </h2>
+                      <p className="text-[10px] sm:text-base text-white/85 font-medium max-w-md mb-3 sm:mb-6 line-clamp-2">
+                        {slide.subtitle}
+                      </p>
+                      <Link
+                        to={slide.ctaLink || '/products'}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-7 sm:py-3.5 rounded-lg sm:rounded-xl bg-white text-[#111113] hover:bg-zinc-100 text-[10px] sm:text-sm font-black tracking-wider uppercase shadow-lg transition-transform active:scale-95"
+                      >
+                        <span>{slide.ctaText}</span>
+                        <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                      </Link>
+                    </div>
+
+                    {/* Right Product Image */}
+                    <div className="col-span-5 md:col-span-6 flex items-center justify-center">
+                      <img
+                        src={slide.image}
+                        alt={slide.imageAlt}
+                        className="max-h-[150px] sm:max-h-[320px] lg:max-h-[500px] w-auto object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)] transition-transform duration-500 hover:scale-105"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>

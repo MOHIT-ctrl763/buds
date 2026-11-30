@@ -4,9 +4,9 @@ const carouselSlideSchema = new mongoose.Schema(
   {
     order: { type: Number, default: 1 },
     eyebrow: { type: String, trim: true, default: '' },
-    title: { type: String, required: true, trim: true },
+    title: { type: String, trim: true, default: '' },
     subtitle: { type: String, trim: true, default: '' },
-    ctaText: { type: String, trim: true, default: 'SHOP NOW' },
+    ctaText: { type: String, trim: true, default: 'Discover More' },
     ctaLink: { type: String, trim: true, default: '/products' },
     badge: { type: String, trim: true, default: '' },
     bgClass: {
@@ -15,6 +15,7 @@ const carouselSlideSchema = new mongoose.Schema(
     },
     watermark: { type: String, trim: true, default: 'Aud' },
     image: { type: String, required: true, trim: true },
+    isFullBanner: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

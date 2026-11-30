@@ -20,6 +20,7 @@ import {
 
 const OperationsTabs = () => {
   const {
+    products,
     promos,
     addPromo,
     togglePromo,
@@ -59,12 +60,13 @@ const OperationsTabs = () => {
     eyebrow: '',
     title: '',
     subtitle: '',
-    ctaText: 'SHOP NOW',
+    ctaText: 'Discover More',
     ctaLink: '/products',
     badge: '',
-    bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
+    bgClass: 'bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]',
     watermark: 'Aud',
     image: '',
+    isFullBanner: true,
   });
 
   const handleSlideImageUpload = async (file) => {
@@ -93,12 +95,13 @@ const OperationsTabs = () => {
       eyebrow: '',
       title: '',
       subtitle: '',
-      ctaText: 'SHOP NOW',
+      ctaText: 'Discover More',
       ctaLink: '/products',
       badge: '',
-      bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
+      bgClass: 'bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]',
       watermark: 'Aud',
       image: '',
+      isFullBanner: true,
     });
   };
   const [settingsForm, setSettingsForm] = useState({
@@ -223,12 +226,13 @@ const OperationsTabs = () => {
                       eyebrow: '',
                       title: '',
                       subtitle: '',
-                      ctaText: 'SHOP NOW',
+                      ctaText: 'Discover More',
                       ctaLink: '/products',
                       badge: '',
-                      bgClass: 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
+                      bgClass: 'bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]',
                       watermark: 'Aud',
                       image: '',
+                      isFullBanner: true,
                     });
                   }}
                   className="text-[11px] text-[#e11d1d] font-semibold cursor-pointer"
@@ -236,6 +240,89 @@ const OperationsTabs = () => {
                   Cancel Edit
                 </button>
               )}
+            </div>
+
+            {/* Banner Image Upload & Preview */}
+            <div className="p-3 rounded-xl bg-[#f6f6f7] border border-zinc-200 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#111113]">Banner Image *</span>
+                <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(slideForm.isFullBanner)}
+                    onChange={(e) => setSlideForm({ ...slideForm, isFullBanner: e.target.checked })}
+                    className="accent-[#e11d1d]"
+                  />
+                  <span>Full Banner Mode</span>
+                </label>
+              </div>
+
+              {slideForm.image && (
+                <div className="w-full aspect-[16/6] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-200">
+                  <img
+                    src={slideForm.image}
+                    alt="Banner preview"
+                    className={`w-full h-full ${slideForm.isFullBanner ? 'object-cover' : 'object-contain'}`}
+                  />
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <label className="px-3 py-2 rounded-xl bg-[#111113] hover:bg-[#e11d1d] text-white font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0">
+                  {uploadingSlideImg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>{uploadingSlideImg ? 'Uploading...' : 'Upload Banner'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingSlideImg}
+                    onChange={(e) => handleSlideImageUpload(e.target.files?.[0])}
+                  />
+                </label>
+                <input
+                  required
+                  type="url"
+                  value={slideForm.image}
+                  onChange={(e) => setSlideForm({ ...slideForm, image: e.target.value })}
+                  placeholder="Or paste ImageKit Banner URL *"
+                  className="flex-1 bg-white border border-zinc-200 rounded-xl px-3 py-2"
+                />
+              </div>
+            </div>
+
+            {/* Redirect Product Selector */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                Redirect Banner Click to Product
+              </label>
+              <select
+                value={
+                  ['/products', ...(products || []).map((p) => `/product/${p.id}`)].includes(slideForm.ctaLink)
+                    ? slideForm.ctaLink
+                    : '__custom__'
+                }
+                onChange={(e) => {
+                  if (e.target.value !== '__custom__') {
+                    setSlideForm({ ...slideForm, ctaLink: e.target.value });
+                  }
+                }}
+                className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2 font-semibold text-[#111113]"
+              >
+                <option value="/products">All Products (/products)</option>
+                {(products || []).map((p) => (
+                  <option key={p.id} value={`/product/${p.id}`}>
+                    {p.name} (/product/{p.id})
+                  </option>
+                ))}
+                <option value="__custom__">Custom URL...</option>
+              </select>
+              <input
+                type="text"
+                value={slideForm.ctaLink}
+                onChange={(e) => setSlideForm({ ...slideForm, ctaLink: e.target.value })}
+                placeholder="Redirect URL (/product/id or /products)"
+                className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2 text-[11px] font-mono"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -247,103 +334,61 @@ const OperationsTabs = () => {
                 placeholder="Order (1..5)"
                 className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
               />
-              <select
-                value={slideForm.bgClass}
-                onChange={(e) => setSlideForm({ ...slideForm, bgClass: e.target.value })}
-                className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-              >
-                <option value="bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]">Crimson Red (boAt)</option>
-                <option value="bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]">Obsidian Black</option>
-                <option value="bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a]">Midnight Slate</option>
-                <option value="bg-gradient-to-r from-[#052e16] via-[#14532d] to-[#052e16]">Esports Emerald</option>
-                <option value="bg-gradient-to-r from-[#27272a] via-[#3f3f46] to-[#18181b]">Graphite Pearl</option>
-              </select>
-            </div>
-
-            <input
-              type="text"
-              value={slideForm.eyebrow}
-              onChange={(e) => setSlideForm({ ...slideForm, eyebrow: e.target.value })}
-              placeholder="Eyebrow (e.g. MASTER STUDIO EDITION)"
-              className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-            />
-            <input
-              required
-              type="text"
-              value={slideForm.title}
-              onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
-              placeholder="Headline * (e.g. UP TO 45% OFF)"
-              className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-            />
-            <input
-              type="text"
-              value={slideForm.subtitle}
-              onChange={(e) => setSlideForm({ ...slideForm, subtitle: e.target.value })}
-              placeholder="Subtitle (e.g. 12.5mm Titanium • 38dB ANC)"
-              className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-            />
-
-            <div className="grid grid-cols-2 gap-3">
               <input
                 type="text"
                 value={slideForm.ctaText}
                 onChange={(e) => setSlideForm({ ...slideForm, ctaText: e.target.value })}
-                placeholder="CTA Text (SHOP NOW)"
-                className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-              />
-              <input
-                type="text"
-                value={slideForm.ctaLink}
-                onChange={(e) => setSlideForm({ ...slideForm, ctaLink: e.target.value })}
-                placeholder="Link (/products)"
+                placeholder="Button (Discover More, or blank)"
                 className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="pt-1 border-t border-zinc-200/70 space-y-2.5">
+              <p className="text-[10.5px] font-semibold text-zinc-500">
+                Optional Overlay Text (Leave blank if details are already inside your banner image)
+              </p>
               <input
                 type="text"
-                value={slideForm.badge}
-                onChange={(e) => setSlideForm({ ...slideForm, badge: e.target.value })}
-                placeholder="Top Badge (Optional)"
-                className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
+                value={slideForm.title}
+                onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
+                placeholder="Heading (e.g. SOUND THAT MOVES YOU.)"
+                className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
               />
               <input
                 type="text"
-                value={slideForm.watermark}
-                onChange={(e) => setSlideForm({ ...slideForm, watermark: e.target.value })}
-                placeholder="Watermark (Aud)"
-                className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
+                value={slideForm.subtitle}
+                onChange={(e) => setSlideForm({ ...slideForm, subtitle: e.target.value })}
+                placeholder="Subheading (e.g. Powerful audio. Incredible clarity.)"
+                className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
               />
-            </div>
-
-            <div className="flex gap-2">
-              <label className="px-3 py-2 rounded-xl bg-[#111113] hover:bg-[#e11d1d] text-white font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0">
-                {uploadingSlideImg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                <span>{uploadingSlideImg ? 'Uploading...' : 'ImageKit'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={uploadingSlideImg}
-                  onChange={(e) => handleSlideImageUpload(e.target.files?.[0])}
-                />
-              </label>
-              <input
-                required
-                type="url"
-                value={slideForm.image}
-                onChange={(e) => setSlideForm({ ...slideForm, image: e.target.value })}
-                placeholder="Slide Image URL *"
-                className="flex-1 bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
-              />
+              {!slideForm.isFullBanner && (
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={slideForm.eyebrow}
+                    onChange={(e) => setSlideForm({ ...slideForm, eyebrow: e.target.value })}
+                    placeholder="Eyebrow"
+                    className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
+                  />
+                  <select
+                    value={slideForm.bgClass}
+                    onChange={(e) => setSlideForm({ ...slideForm, bgClass: e.target.value })}
+                    className="bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2"
+                  >
+                    <option value="bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]">Obsidian Black</option>
+                    <option value="bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]">Crimson Red</option>
+                    <option value="bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a]">Midnight Slate</option>
+                    <option value="bg-gradient-to-r from-[#052e16] via-[#14532d] to-[#052e16]">Esports Emerald</option>
+                  </select>
+                </div>
+              )}
             </div>
 
             <button
               type="submit"
               className="w-full py-2.5 rounded-xl bg-[#111113] hover:bg-[#e11d1d] text-white font-bold uppercase tracking-wider cursor-pointer"
             >
-              {editingSlideId ? 'Update Slide' : 'Publish Slide'}
+              {editingSlideId ? 'Update Banner Slide' : 'Publish Banner Slide'}
             </button>
           </form>
 
@@ -364,10 +409,17 @@ const OperationsTabs = () => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-zinc-400">#{slide.order}</span>
-                        <span className="font-bold text-[#111113] truncate">{slide.title}</span>
+                        <span className="font-bold text-[#111113] truncate">
+                          {slide.title || (slide.isFullBanner ? 'Full Banner Slide' : 'Untitled Slide')}
+                        </span>
+                        {slide.isFullBanner && (
+                          <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold uppercase">
+                            Banner
+                          </span>
+                        )}
                       </div>
-                      <p className="text-zinc-500 truncate">{slide.subtitle}</p>
-                      <span className="text-[10px] font-mono text-[#e11d1d]">{slide.ctaLink}</span>
+                      {slide.subtitle && <p className="text-zinc-500 truncate">{slide.subtitle}</p>}
+                      <span className="text-[10px] font-mono text-[#e11d1d]">→ {slide.ctaLink}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -379,12 +431,13 @@ const OperationsTabs = () => {
                           eyebrow: slide.eyebrow || '',
                           title: slide.title || '',
                           subtitle: slide.subtitle || '',
-                          ctaText: slide.ctaText || 'SHOP NOW',
+                          ctaText: slide.ctaText ?? 'Discover More',
                           ctaLink: slide.ctaLink || '/products',
                           badge: slide.badge || '',
-                          bgClass: slide.bgClass || 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b]',
+                          bgClass: slide.bgClass || 'bg-gradient-to-r from-[#111113] via-[#1f1f24] to-[#111113]',
                           watermark: slide.watermark || 'Aud',
                           image: slide.image || '',
+                          isFullBanner: Boolean(slide.isFullBanner),
                         });
                       }}
                       className="p-2 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-[#111113] cursor-pointer"
