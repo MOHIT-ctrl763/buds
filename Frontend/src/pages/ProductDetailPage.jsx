@@ -4,7 +4,8 @@ import { api } from '../lib/api';
 import { useCart } from '../context/CartContext';
 import { 
   Star, ShoppingBag, ShieldCheck, Zap, 
-  Check, ArrowLeft, Truck, RefreshCw, Award, Sparkles, Box, Play 
+  Check, ArrowLeft, Truck, RefreshCw, Award, Sparkles, Box, Play,
+  ZoomIn, ZoomOut, X
 } from 'lucide-react';
 
 const ProductDetailPage = () => {
@@ -27,6 +28,10 @@ const ProductDetailPage = () => {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewFeedback, setReviewFeedback] = useState({ type: '', text: '' });
   const [loading, setLoading] = useState(true);
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [zoomModalOpen, setZoomModalOpen] = useState(false);
+  const [modalZoom, setModalZoom] = useState(2);
 
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState('Signature Black');
@@ -158,20 +163,53 @@ const ProductDetailPage = () => {
         {/* Product Main Showcase Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 mb-16">
           
-          {/* Left Column: Image Showcase Box */}
+          {/* Left Column: Image Showcase Box with Magnifying Glass Zoom */}
           <div className="lg:col-span-6">
-            <div className="sticky top-32">
-              <div className="luxury-card relative aspect-square rounded-3xl p-8 flex items-center justify-center overflow-hidden border border-zinc-200 shadow-2xl">
-                {/* Ambient glow */}
-                <div className="absolute inset-0 bg-radial-gradient from-[#e11d1d]/[0.05] to-transparent pointer-events-none" />
-
+            <div className="sticky top-28">
+              <div
+                onMouseEnter={() => activeMediaIndex !== 'video' && setIsZooming(true)}
+                onMouseLeave={() => setIsZooming(false)}
+                onMouseMove={(e) => {
+                  if (activeMediaIndex === 'video') return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                  const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                  setZoomPos({ x, y });
+                }}
+                onClick={() => {
+                  if (activeMediaIndex !== 'video') {
+                    setModalZoom(2);
+                    setZoomModalOpen(true);
+                  }
+                }}
+                className={`relative aspect-[4/3.6] sm:aspect-square rounded-3xl overflow-hidden border border-zinc-200 bg-[#111113] shadow-xl group ${
+                  activeMediaIndex !== 'video' ? 'cursor-zoom-in' : ''
+                }`}
+              >
                 {product.badge && (
                   <div
-                    className={`absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wider shadow-lg ${product.badgeColor}`}
+                    className={`absolute top-3.5 left-3.5 sm:top-5 sm:left-5 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider shadow-lg ${product.badgeColor || 'bg-[#111113] text-white'}`}
                   >
                     <span>{product.badgeIcon}</span>
                     <span>{product.badge}</span>
                   </div>
+                )}
+
+                {/* Magnifying Glass Trigger Pill */}
+                {activeMediaIndex !== 'video' && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModalZoom(2);
+                      setZoomModalOpen(true);
+                    }}
+                    aria-label="Zoom product image"
+                    className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#111113] text-[10px] font-bold shadow-md backdrop-blur-sm transition-transform active:scale-95 cursor-pointer"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5 text-[#e11d1d]" />
+                    <span className="hidden sm:inline">{isZooming ? '2.3x Loupe' : 'Zoom'}</span>
+                  </button>
                 )}
 
                 {activeMediaIndex === 'video' && product.videoUrl ? (
@@ -179,36 +217,57 @@ const ProductDetailPage = () => {
                     src={product.videoUrl}
                     controls
                     autoPlay
-                    className="w-full h-full max-h-[380px] object-contain rounded-2xl bg-black"
+                    className="w-full h-full object-contain bg-black"
                   />
                 ) : (
-                  <img
-                    src={galleryImages[activeMediaIndex] || product.highResImage || product.image}
-                    alt={product.name}
-                    className="max-h-[380px] w-auto object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)] transform hover:scale-105 transition-transform duration-700"
-                  />
+                  <>
+                    <img
+                      src={galleryImages[activeMediaIndex] || product.highResImage || product.image}
+                      alt={product.name}
+                      style={
+                        isZooming
+                          ? {
+                              transform: 'scale(2.35)',
+                              transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                            }
+                          : undefined
+                      }
+                      className="w-full h-full object-cover object-center transition-transform duration-150 ease-out select-none"
+                    />
+
+                    {/* Subtle Floating Magnifying Lens Ring on Desktop Hover */}
+                    {isZooming && (
+                      <div
+                        style={{
+                          left: `${zoomPos.x}%`,
+                          top: `${zoomPos.y}%`,
+                        }}
+                        className="hidden lg:block pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.08)]"
+                      />
+                    )}
+                  </>
                 )}
               </div>
 
               {(galleryImages.length > 1 || product.videoUrl) && (
-                <div className="flex items-center gap-3 mt-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 mt-3">
                   {galleryImages.slice(0, 3).map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setActiveMediaIndex(idx)}
-                      className={`w-16 h-16 rounded-xl bg-white border p-1.5 overflow-hidden transition-all cursor-pointer ${
-                        activeMediaIndex === idx ? 'border-[#e11d1d] ring-2 ring-[#e11d1d]/20' : 'border-zinc-200'
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-zinc-900 border overflow-hidden transition-all cursor-pointer ${
+                        activeMediaIndex === idx ? 'border-[#e11d1d] ring-2 ring-[#e11d1d]/25' : 'border-zinc-200 hover:border-zinc-400'
                       }`}
                     >
-                      <img src={imgUrl} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-contain" />
+                      <img src={imgUrl} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
                     </button>
                   ))}
                   {product.videoUrl && (
                     <button
                       type="button"
                       onClick={() => setActiveMediaIndex('video')}
-                      className={`w-16 h-16 rounded-xl bg-[#111113] text-white border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#111113] text-white border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                         activeMediaIndex === 'video' ? 'border-[#e11d1d] ring-2 ring-[#e11d1d]/30' : 'border-zinc-800'
                       }`}
                     >
@@ -804,6 +863,81 @@ const ProductDetailPage = () => {
         )}
 
       </div>
+
+      {/* Full-Screen Magnifying Glass Zoom Modal */}
+      {zoomModalOpen && (
+        <div
+          onClick={() => setZoomModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between text-white max-w-5xl w-full mx-auto"
+          >
+            <div>
+              <p className="text-sm font-bold">{product.name}</p>
+              <p className="text-[11px] text-zinc-400">Pinch or use zoom controls to inspect details</p>
+            </div>
+            <div className="flex items-center gap-2">
+              {[1, 2, 3].map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setModalZoom(lvl)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                    modalZoom === lvl
+                      ? 'bg-[#e11d1d] text-white'
+                      : 'bg-white/10 hover:bg-white/20 text-white'
+                  }`}
+                >
+                  {lvl}x
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setZoomModalOpen(false)}
+                aria-label="Close zoom modal"
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 my-4 overflow-auto flex items-center justify-center max-w-5xl w-full mx-auto rounded-2xl bg-black/50 border border-white/10"
+          >
+            <img
+              src={galleryImages[activeMediaIndex] || product.highResImage || product.image}
+              alt={product.name}
+              onClick={() => setModalZoom((z) => (z >= 3 ? 1 : z + 1))}
+              style={{ transform: `scale(${modalZoom})` }}
+              className="max-h-[70vh] w-auto object-contain transition-transform duration-200 cursor-zoom-in origin-center"
+            />
+          </div>
+
+          {galleryImages.length > 1 && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-center gap-2.5"
+            >
+              {galleryImages.slice(0, 3).map((imgUrl, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveMediaIndex(idx)}
+                  className={`w-14 h-14 rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
+                    activeMediaIndex === idx ? 'border-[#e11d1d] scale-105' : 'border-white/20 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={imgUrl} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* boAt-style Sticky Mobile Add To Cart + Buy Now Bar */}
       <div className="lg:hidden fixed bottom-[76px] inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-3.5 py-2.5 shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
