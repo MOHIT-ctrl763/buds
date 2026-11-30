@@ -2,48 +2,57 @@ import React from 'react';
 
 const RockoLogo = ({ className = '', variant = 'dark' }) => {
   const isLight = variant === 'light';
-  const textColor = isLight ? 'text-white' : 'text-[#111113]';
-  const subColor = isLight ? 'text-zinc-400' : 'text-zinc-500';
-  const badgeBg = isLight
-    ? 'bg-white text-[#111113]'
-    : 'bg-[#111113] text-white';
+  const colorClass = isLight ? 'text-white' : 'text-[#111113]';
 
   return (
     <div
-      className={`inline-flex items-center gap-2.5 select-none group ${className}`}
-      aria-label="Aud Audio"
+      className={`inline-flex items-center select-none group ${colorClass} ${className}`}
+      aria-label="Aud"
     >
-      {/* Custom Acoustic Soundwave Emblem */}
-      <div
-        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${badgeBg} flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-105 relative overflow-hidden`}
+      <svg
+        viewBox="0 0 226 56"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-8 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-[1.03]"
       >
-        <svg
-          className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect x="3" y="9" width="2.6" height="6" rx="1.3" fill="currentColor" opacity="0.65" />
-          <rect x="7.5" y="5" width="2.6" height="14" rx="1.3" fill="#e11d1d" />
-          <rect x="12" y="3" width="2.6" height="18" rx="1.3" fill="currentColor" />
-          <rect x="16.5" y="7" width="2.6" height="10" rx="1.3" fill="#e11d1d" />
-          <rect x="21" y="10" width="2" height="4" rx="1" fill="currentColor" opacity="0.65" />
-        </svg>
-      </div>
+        {/* Left Symmetrical Soundwave Bars */}
+        <rect x="4" y="25" width="4.5" height="6" rx="2.25" fill="currentColor" />
+        <rect x="12" y="20" width="4.5" height="16" rx="2.25" fill="currentColor" />
+        <rect x="20" y="13" width="4.5" height="30" rx="2.25" fill="currentColor" />
+        <rect x="28" y="8" width="4.5" height="40" rx="2.25" fill="currentColor" />
+        <rect x="36" y="16" width="4.5" height="24" rx="2.25" fill="currentColor" />
 
-      {/* Wordmark */}
-      <div className="flex flex-col leading-none">
-        <span
-          className={`font-display font-bold tracking-[-0.04em] text-[22px] sm:text-[25px] leading-none ${textColor}`}
-        >
-          Aud<span className="text-[#e11d1d]">.</span>
-        </span>
-        <span
-          className={`text-[7.5px] font-bold tracking-[0.3em] uppercase mt-0.5 ${subColor}`}
-        >
-          AUDIO
-        </span>
-      </div>
+        {/* Geometric "A" with Curved Swoosh */}
+        <path
+          d="M49 46 L72 10 L95 46 H84 L72 24.5 L60 46 H49 Z"
+          fill="currentColor"
+        />
+        <path
+          d="M54 37.5 Q70 24.5 91 27 Q74 30 57.5 41.5 Z"
+          fill="currentColor"
+        />
+
+        {/* Wide Rounded "u" */}
+        <path
+          d="M101 21 H110 V35 C110 38.8 113 40.3 118 40.3 C123 40.3 126 38.8 126 35 V21 H135 V36 C135 43 128 46.5 118 46.5 C108 46.5 101 43 101 36 V21 Z"
+          fill="currentColor"
+        />
+
+        {/* Wide Rounded "d" */}
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M168 11 H177 V36 C177 43 170 46.5 160 46.5 C150 46.5 142 42 142 33.5 C142 25 150 20.5 160 20.5 C163.5 20.5 166 21.5 168 23 V11 Z M168 33.5 C168 28.5 164.5 26.3 159.5 26.3 C154.5 26.3 151 28.8 151 33.5 C151 38.2 154.5 40.7 159.5 40.7 C164.5 40.7 168 38.5 168 33.5 Z"
+          fill="currentColor"
+        />
+
+        {/* Right Symmetrical Soundwave Bars */}
+        <rect x="185" y="16" width="4.5" height="24" rx="2.25" fill="currentColor" />
+        <rect x="193" y="8" width="4.5" height="40" rx="2.25" fill="currentColor" />
+        <rect x="201" y="13" width="4.5" height="30" rx="2.25" fill="currentColor" />
+        <rect x="209" y="20" width="4.5" height="16" rx="2.25" fill="currentColor" />
+        <rect x="217" y="25" width="4.5" height="6" rx="2.25" fill="currentColor" />
+      </svg>
     </div>
   );
 };
