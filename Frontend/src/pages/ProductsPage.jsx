@@ -174,12 +174,12 @@ const ProductsPage = () => {
 
                 {/* Details */}
                 <div className="text-left px-0.5 sm:px-1 mb-2.5 sm:mb-4">
-                  <div className="flex items-center justify-between mb-0.5 sm:mb-1">
-                    <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider sm:tracking-widest text-[#e11d1d] truncate">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#e11d1d] truncate">
                       {product.category}
                     </span>
-                    <div className="flex items-center text-[#e11d1d] gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-bold shrink-0">
-                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-[#e11d1d]" />
+                    <div className="flex items-center text-[#111113] gap-1 text-xs font-bold shrink-0">
+                      <Star className="w-3 h-3 fill-[#fcc50b] text-[#fcc50b]" />
                       <span>{product.rating}</span>
                     </div>
                   </div>

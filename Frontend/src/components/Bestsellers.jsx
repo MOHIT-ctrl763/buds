@@ -84,22 +84,29 @@ const Bestsellers = () => {
 
               <div className="text-left px-1 mb-4">
                 <Link to={`/product/${product.id}`}>
-                  <h3 className="text-[15px] font-bold text-[#111113] hover:text-[#e11d1d] transition-colors leading-snug">
+                  <h3 className="text-[15px] sm:text-base font-bold text-[#111113] hover:text-[#e11d1d] transition-colors leading-snug line-clamp-1">
                     {product.name}
                   </h3>
                 </Link>
 
-                <p className="text-[12px] text-zinc-500 font-normal mt-0.5 mb-3">
+                <p className="text-xs text-zinc-600 font-medium mt-1 mb-3 line-clamp-1">
                   {product.tagline}
                 </p>
 
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-lg font-extrabold text-[#111113]">
-                    ₹{product.price.toLocaleString()}
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="text-lg font-extrabold text-[#111113] price-nums">
+                    ₹{product.price.toLocaleString('en-IN')}
                   </span>
-                  <span className="text-xs text-zinc-400 line-through">
-                    ₹{product.originalPrice.toLocaleString()}
-                  </span>
+                  {product.originalPrice > product.price && (
+                    <>
+                      <span className="text-xs text-zinc-500 line-through price-nums">
+                        ₹{product.originalPrice.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-[11px] font-bold text-emerald-700">
+                        {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% off
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
 

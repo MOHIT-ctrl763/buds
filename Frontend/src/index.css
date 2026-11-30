@@ -13,34 +13,53 @@
   --color-surface: #ffffff;
 }
 
-/* ─── Global Typography & Windows Subpixel Sharpness ─── */
+/* ─── Global Typography & Crisp E-Commerce Sharpness (Amazon / boAt / Flipkart style) ─── */
 html {
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background-color: #f6f6f7;
   color: #111113;
   font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.6;
+  letter-spacing: -0.006em;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-/* Prevent over-heavy 900 weight & ultra-tight tracking from distorting letters on Windows */
+p, li, span, label, input, textarea, select, button {
+  font-family: inherit;
+}
+
+/* Punchy e-commerce bold weights without Windows subpixel distortion */
 .font-black {
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* Crisp aligned pricing numbers like Flipkart / Amazon */
+/* Crisp aligned pricing numbers like Flipkart / Amazon / boAt */
 .price-nums {
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* High-contrast readable secondary text on light surfaces */
+.text-zinc-500 {
+  color: #52525b;
+}
+
+.text-zinc-600 {
+  color: #3f3f46;
 }
 
 /* ─── Clean Hardware Cards ─── */
