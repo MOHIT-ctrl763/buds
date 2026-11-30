@@ -1,5 +1,5 @@
-import heroExact from '../assets/images/rocko-hero-case.png';
-import cardBudsPro from '../assets/images/clean-buds-pro.png';
+import heroExact from '../assets/images/rocko-hero-case-aud.jpg';
+import cardBudsPro from '../assets/images/clean-buds-pro-aud.jpg';
 import cardAirPro from '../assets/images/clean-air-pro.png';
 import cardNeo from '../assets/images/clean-neo.png';
 import cardGamex from '../assets/images/clean-gamex.png';
