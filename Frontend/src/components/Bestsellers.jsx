@@ -25,11 +25,11 @@ const Bestsellers = () => {
   }, []);
 
   return (
-    <section id="bestsellers" className="py-16 sm:py-24 bg-[#f6f6f7] relative">
+    <section id="bestsellers" className="pt-7 pb-10 sm:py-24 bg-[#f6f6f7] relative">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10 sm:mb-12 text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-12 text-center sm:text-left">
           <div className="w-full sm:w-auto text-center sm:text-left">
             <div className="inline-flex items-center justify-center sm:justify-start gap-2 mb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#e11d1d]" />

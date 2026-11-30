@@ -30,7 +30,7 @@ const features = [
 
 const FeatureBar = () => {
   return (
-    <section className="relative border-y border-zinc-200 bg-white py-4 sm:py-7 z-20">
+    <section className="relative border-y border-zinc-200 bg-white py-3 sm:py-7 z-20">
       <div className="max-w-[1240px] mx-auto px-3 sm:px-6">
         <div className="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-0 items-start sm:items-center">
           {features.map((feature, idx) => (
