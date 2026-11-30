@@ -22,7 +22,8 @@ export const getProducts = async (req, res, next) => {
     else if (sort === 'price-high') sortOption = { price: -1 };
     else if (sort === 'rating') sortOption = { rating: -1 };
 
-    const products = await Product.find(filter).sort(sortOption);
+    const products = await Product.find(filter).sort(sortOption).lean();
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ success: true, count: products.length, data: products });
   } catch (err) {
     next(err);
@@ -34,10 +35,11 @@ export const getProducts = async (req, res, next) => {
  */
 export const getProductById = async (req, res, next) => {
   try {
-    const product = await Product.findOne({ id: req.params.id, isActive: true });
+    const product = await Product.findOne({ id: req.params.id, isActive: true }).lean();
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ success: true, data: product });
   } catch (err) {
     next(err);

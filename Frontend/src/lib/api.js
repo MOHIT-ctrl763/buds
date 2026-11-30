@@ -4,6 +4,82 @@ const rawBase = (
 ).replace(/\/+$/, '');
 const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
+const FRESH_MS = 60 * 1000; // 1 min fresh
+const STALE_MS = 10 * 60 * 1000; // 10 min stale-while-revalidate
+const memCache = new Map();
+const inFlight = new Map();
+
+export function optimizeImageUrl(url, width = 900) {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.includes('ik.imagekit.io')) return url;
+  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return url;
+  if (url.includes('tr=')) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}tr=w-${width},q-80,f-auto`;
+}
+
+function transformProductImages(p) {
+  if (!p || typeof p !== 'object') return p;
+  return {
+    ...p,
+    image: optimizeImageUrl(p.image, 900),
+    images: Array.isArray(p.images) ? p.images.map((u) => optimizeImageUrl(u, 900)) : p.images,
+    highlightImages: Array.isArray(p.highlightImages)
+      ? p.highlightImages.map((u) => optimizeImageUrl(u, 1100))
+      : p.highlightImages,
+  };
+}
+
+function transformResponse(path, data) {
+  if (!data || typeof data !== 'object') return data;
+  if (path.startsWith('/products/') && data.data && !Array.isArray(data.data)) {
+    return { ...data, data: transformProductImages(data.data) };
+  }
+  if (path.startsWith('/products') && Array.isArray(data.data)) {
+    return { ...data, data: data.data.map(transformProductImages) };
+  }
+  if (path === '/carousel' && Array.isArray(data.data)) {
+    return {
+      ...data,
+      data: data.data.map((s) => ({ ...s, image: optimizeImageUrl(s.image, 1400) })),
+    };
+  }
+  return data;
+}
+
+function readCachedEntry(key) {
+  const mem = memCache.get(key);
+  if (mem) return mem;
+  try {
+    const raw = sessionStorage.getItem(`aud_cache:${key}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    memCache.set(key, parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedEntry(key, data) {
+  const entry = { ts: Date.now(), data };
+  memCache.set(key, entry);
+  try {
+    sessionStorage.setItem(`aud_cache:${key}`, JSON.stringify(entry));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function invalidateCache(key) {
+  memCache.delete(key);
+  try {
+    sessionStorage.removeItem(`aud_cache:${key}`);
+  } catch {
+    // ignore
+  }
+}
+
 async function request(path, options = {}) {
   const { headers: customHeaders, ...restOptions } = options;
   const res = await fetch(`${API_BASE}${path}`, {
@@ -21,12 +97,61 @@ async function request(path, options = {}) {
   return data;
 }
 
+function fetchAndCache(path) {
+  if (inFlight.has(path)) return inFlight.get(path);
+  const promise = request(path)
+    .then((raw) => {
+      const transformed = transformResponse(path, raw);
+      writeCachedEntry(path, transformed);
+      return transformed;
+    })
+    .finally(() => {
+      inFlight.delete(path);
+    });
+  inFlight.set(path, promise);
+  return promise;
+}
+
+async function cachedGet(path) {
+  const cached = readCachedEntry(path);
+  const age = cached ? Date.now() - cached.ts : Infinity;
+
+  if (cached && age < FRESH_MS) {
+    return cached.data;
+  }
+
+  if (cached && age < STALE_MS) {
+    // Return stale data instantly and refresh in background
+    fetchAndCache(path).catch(() => {});
+    return cached.data;
+  }
+
+  return fetchAndCache(path);
+}
+
 export const api = {
   getProducts: (params = {}) => {
     const query = new URLSearchParams(params).toString();
-    return request(`/products${query ? `?${query}` : ''}`);
+    return cachedGet(`/products${query ? `?${query}` : ''}`);
   },
-  getProductById: (id) => request(`/products/${id}`),
+  getProductById: async (id) => {
+    const path = `/products/${id}`;
+    const direct = readCachedEntry(path);
+    if (direct && Date.now() - direct.ts < STALE_MS) {
+      if (Date.now() - direct.ts >= FRESH_MS) fetchAndCache(path).catch(() => {});
+      return direct.data;
+    }
+    // Instant fallback from cached /products list while fetching full detail
+    const listCached = readCachedEntry('/products');
+    if (listCached && Date.now() - listCached.ts < STALE_MS && Array.isArray(listCached.data?.data)) {
+      const found = listCached.data.data.find((p) => p.id === id);
+      if (found) {
+        fetchAndCache(path).catch(() => {});
+        return { success: true, data: found };
+      }
+    }
+    return fetchAndCache(path);
+  },
   validatePromo: (code, subtotal) =>
     request('/promos/validate', {
       method: 'POST',
@@ -51,9 +176,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email }),
     }),
-  getVideos: () => request('/videos'),
-  getCarousel: () => request('/carousel'),
-  getSettings: () => request('/settings'),
+  getVideos: () => cachedGet('/videos'),
+  getCarousel: () => cachedGet('/carousel'),
+  getSettings: () => cachedGet('/settings'),
   register: (payload) =>
     request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) =>
@@ -99,13 +224,17 @@ export const api = {
   verifyOtp: (email, otp) =>
     request('/otp/verify', { method: 'POST', body: JSON.stringify({ email, otp }) }),
   getProductReviews: (productId) =>
-    request(`/reviews/${encodeURIComponent(productId)}`),
-  submitProductReview: (productId, payload) => {
+    cachedGet(`/reviews/${encodeURIComponent(productId)}`),
+  submitProductReview: async (productId, payload) => {
     const token = localStorage.getItem('rocko_customer_token') || '';
-    return request(`/reviews/${encodeURIComponent(productId)}`, {
+    const res = await request(`/reviews/${encodeURIComponent(productId)}`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: JSON.stringify(payload),
     });
+    invalidateCache(`/reviews/${encodeURIComponent(productId)}`);
+    invalidateCache(`/products/${productId}`);
+    invalidateCache('/products');
+    return res;
   },
 };

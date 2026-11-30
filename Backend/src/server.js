@@ -53,10 +53,11 @@ app.get('/api/health', (_req, res) => {
 // Public Storefront Settings
 app.get('/api/settings', async (_req, res, next) => {
   try {
-    let settings = await SiteSettings.findOne({ key: 'global' });
+    let settings = await SiteSettings.findOne({ key: 'global' }).lean();
     if (!settings) {
       settings = await SiteSettings.create({ key: 'global' });
     }
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ success: true, data: settings });
   } catch (err) {
     next(err);
@@ -66,7 +67,8 @@ app.get('/api/settings', async (_req, res, next) => {
 // Public Hero Carousel Slides
 app.get('/api/carousel', async (_req, res, next) => {
   try {
-    const slides = await CarouselSlide.find({ isActive: true }).sort({ order: 1, createdAt: 1 });
+    const slides = await CarouselSlide.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean();
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ success: true, count: slides.length, data: slides });
   } catch (err) {
     next(err);
