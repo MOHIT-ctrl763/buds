@@ -5,18 +5,12 @@ import AudLogo from './RockoLogo';
  * Custom Eye-Blink Preloader inspired by the segmented angular LED eyes
  * on the uploaded earbuds case, styled for Aud.
  */
-const Preloader = ({ duration = 650, onComplete }) => {
-  const alreadySeen =
-    typeof window !== 'undefined' && sessionStorage.getItem('aud_preloader_seen') === '1';
-  const [progress, setProgress] = useState(alreadySeen ? 100 : 0);
+const Preloader = ({ duration = 1200, onComplete }) => {
+  const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
-  const [done, setDone] = useState(alreadySeen);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (alreadySeen) {
-      if (onComplete) onComplete();
-      return;
-    }
     const start = performance.now();
     let rafId;
     let exitTimer;
@@ -30,12 +24,11 @@ const Preloader = ({ duration = 650, onComplete }) => {
       if (t < 1) {
         rafId = requestAnimationFrame(step);
       } else {
-        sessionStorage.setItem('aud_preloader_seen', '1');
         setExiting(true);
         exitTimer = setTimeout(() => {
           setDone(true);
           if (onComplete) onComplete();
-        }, 350);
+        }, 450);
       }
     };
 
@@ -44,7 +37,7 @@ const Preloader = ({ duration = 650, onComplete }) => {
       cancelAnimationFrame(rafId);
       if (exitTimer) clearTimeout(exitTimer);
     };
-  }, [alreadySeen, duration, onComplete]);
+  }, [duration, onComplete]);
 
   if (done) return null;
 
