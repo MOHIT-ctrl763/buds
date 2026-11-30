@@ -7,21 +7,31 @@ import { ArrowUpRight, ShoppingBag } from 'lucide-react';
  * Parallax Pills mobile navigation menu for Aud.
  * Renders bouncy labeled pills that drift smoothly with cursor / touch movement.
  */
-const PILL_ITEMS = [
-  { label: 'Home', path: '/', tag: '01', tilt: -2.5, depth: 0.9 },
-  { label: 'All Earbuds', path: '/products', tag: 'Collection', tilt: 2, depth: 1.25 },
-  { label: 'Aud Buds Pro', path: '/product/Aud-buds-pro', tag: 'Flagship', tilt: -1.5, depth: 1.1 },
-  { label: 'Aud Air Pro', path: '/product/Aud-air-pro', tag: '-44dB ANC', tilt: 2.5, depth: 0.8 },
-  { label: 'Aud Neo', path: '/product/Aud-neo', tag: 'Compact', tilt: -2, depth: 1.35 },
-  { label: 'Aud GameX', path: '/product/Aud-gamex', tag: '24ms', tilt: 1.5, depth: 1.0 },
-  { label: 'About', path: '/about', tag: 'Brand', tilt: -1, depth: 1.2 },
-  { label: 'Support & Warranty', path: '/contact#warranty', tag: 'Care', tilt: 2, depth: 0.85 },
-  { label: 'Contact', path: '/contact', tag: 'Help', tilt: -2.5, depth: 1.15 },
+const PILL_PRESETS = [
+  { tilt: -1.5, depth: 1.1 },
+  { tilt: 2.5, depth: 0.8 },
+  { tilt: -2, depth: 1.35 },
+  { tilt: 1.5, depth: 1.0 },
+  { tilt: -1.8, depth: 1.2 },
 ];
 
-const ParallaxPillsMenu = ({ isOpen, onClose, cartCount }) => {
+const ParallaxPillsMenu = ({ isOpen, onClose, cartCount, products = [] }) => {
   const location = useLocation();
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
+
+  const pillItems = [
+    { label: 'Home', path: '/', tag: '01', tilt: -2.5, depth: 0.9 },
+    { label: 'All Earbuds', path: '/products', tag: 'Collection', tilt: 2, depth: 1.25 },
+    ...products.slice(0, 5).map((p, idx) => ({
+      label: p.name,
+      path: `/product/${p.id}`,
+      tag: p.badge || p.category || 'Audio',
+      ...(PILL_PRESETS[idx % PILL_PRESETS.length]),
+    })),
+    { label: 'About', path: '/about', tag: 'Brand', tilt: -1, depth: 1.2 },
+    { label: 'Support & Warranty', path: '/contact#warranty', tag: 'Care', tilt: 2, depth: 0.85 },
+    { label: 'Contact', path: '/contact', tag: 'Help', tilt: -2.5, depth: 1.15 },
+  ];
 
   const handlePointerMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -60,7 +70,7 @@ const ParallaxPillsMenu = ({ isOpen, onClose, cartCount }) => {
 
             {/* Bouncy Parallax Pills Grid */}
             <div className="flex flex-wrap items-center justify-center gap-3.5 py-2">
-              {PILL_ITEMS.map((item, idx) => {
+              {pillItems.map((item, idx) => {
                 const isActive = location.pathname === item.path;
                 return (
                   <motion.div

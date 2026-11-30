@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { Search, User, ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
 import AudLogo from './RockoLogo';
 import ParallaxPillsMenu from './ParallaxPillsMenu';
+import { api } from '../lib/api';
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -13,6 +14,7 @@ const Navbar = () => {
   const [supportDropdown, setSupportDropdown] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [liveProducts, setLiveProducts] = useState([]);
   const location = useLocation();
   const { cartCount } = useCart();
   const settings = useSettings();
@@ -44,6 +46,17 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    api
+      .getProducts()
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setLiveProducts(res.data.slice(0, 5));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const navLinks = [
     { name: 'Home', path: '/' },
     { 
@@ -52,10 +65,11 @@ const Navbar = () => {
       hasDropdown: true,
       dropdownItems: [
         { label: 'All Earbuds Collection', path: '/products', badge: 'Collection' },
-        { label: 'Aud Buds Pro (Master Studio)', path: '/product/Aud-buds-pro', badge: 'Flagship' },
-        { label: 'Aud Air Pro (Haute Obsidian)', path: '/product/Aud-air-pro', badge: 'Luxe' },
-        { label: 'Aud Neo (Pure Pearl)', path: '/product/Aud-neo', badge: 'Minimal' },
-        { label: 'Aud GameX (Chroma Esports)', path: '/product/Aud-gamex', badge: 'Esports' },
+        ...liveProducts.map((p) => ({
+          label: p.name,
+          path: `/product/${p.id}`,
+          badge: p.badge || p.category,
+        })),
       ]
     },
     { name: 'About', path: '/about' },
@@ -235,6 +249,7 @@ const Navbar = () => {
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         cartCount={cartCount}
+        products={liveProducts}
       />
     </>
   );
