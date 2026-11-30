@@ -150,33 +150,35 @@ const HeroCarousel = () => {
         ))}
       </div>
 
-      {/* Slides Track — Edge-to-edge full cover banner on all screens, zero empty space */}
+      {/* Slides Track — Adapts to banner aspect ratio so zero text cuts & zero empty space */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-3 md:mx-0 rounded-2xl md:rounded-none aspect-[16/9] sm:aspect-auto sm:h-[440px] lg:h-[82vh] overflow-hidden shadow-md md:shadow-none bg-[#111113]"
+        className="relative mx-3 md:mx-0 rounded-2xl md:rounded-none overflow-hidden shadow-md md:shadow-none bg-[#111113]"
       >
-        <div
-          className="flex w-full h-full transition-transform duration-700 ease-out"
-          style={{ transform: `translateX(-${current * 100}%)` }}
-        >
-          {slides.map((slide) => (
+        {slides.map((slide, idx) => {
+          const isActive = idx === current;
+          return (
             <div
               key={slide.id}
               onClick={() => navigate(slide.ctaLink || '/products')}
               role="link"
-              tabIndex={0}
+              tabIndex={isActive ? 0 : -1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') navigate(slide.ctaLink || '/products');
               }}
-              className={`w-full shrink-0 h-full relative ${slide.bgClass} text-white flex items-center overflow-hidden cursor-pointer`}
+              className={`w-full transition-opacity duration-500 ease-out cursor-pointer ${
+                isActive
+                  ? 'relative opacity-100 z-10'
+                  : 'absolute inset-0 opacity-0 pointer-events-none z-0'
+              } ${slide.isFullBanner ? '' : `${slide.bgClass} text-white flex items-center h-[220px] sm:h-[440px] lg:h-[82vh]`}`}
             >
               {slide.isFullBanner ? (
                 <>
                   <img
                     src={slide.image}
                     alt={slide.title || slide.imageAlt || 'Aud Banner'}
-                    className="w-full h-full object-cover object-center block"
+                    className="w-full h-auto max-h-[85vh] object-cover object-center block"
                   />
                   {(slide.title || slide.subtitle) ? (
                     <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent flex items-center">
@@ -215,7 +217,7 @@ const HeroCarousel = () => {
                       <Link
                         to={slide.ctaLink || '/products'}
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute bottom-4 right-4 sm:bottom-8 sm:right-10 z-10 inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl bg-white/95 hover:bg-white text-[#111113] text-[10px] sm:text-xs font-bold tracking-wider uppercase shadow-lg backdrop-blur-sm transition-transform active:scale-95"
+                        className="absolute bottom-3 right-3 sm:bottom-8 sm:right-10 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl bg-white/95 hover:bg-white text-[#111113] text-[10px] sm:text-xs font-bold tracking-wider uppercase shadow-lg backdrop-blur-sm transition-transform active:scale-95"
                       >
                         <span>{slide.ctaText}</span>
                         <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -274,8 +276,8 @@ const HeroCarousel = () => {
                 </>
               )}
             </div>
-          ))}
-        </div>
+          );
+        })}
 
         {/* Left / Right Arrows (hidden on tiny screens since swipe works, visible sm+) */}
         <button
