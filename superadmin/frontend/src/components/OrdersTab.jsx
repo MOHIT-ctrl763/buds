@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { Search, Eye, X, MapPin, CreditCard, Sparkles, Trash2 } from 'lucide-react';
+import { Search, Eye, X, MapPin, CreditCard, Sparkles, Trash2, Printer } from 'lucide-react';
+import { printOrderInvoice } from '../lib/printInvoice';
 
 const STATUS_OPTIONS = ['confirmed', 'calibrating', 'shipped', 'delivered', 'cancelled'];
 
@@ -13,7 +14,7 @@ const STATUS_BADGE = {
 };
 
 const OrdersTab = () => {
-  const { orders, updateOrderStatus, updatePaymentStatus, updateReturnStatus, deleteOrder } = useAdmin();
+  const { orders, settings, updateOrderStatus, updatePaymentStatus, updateReturnStatus, deleteOrder } = useAdmin();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -159,6 +160,13 @@ const OrdersTab = () => {
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
+                          onClick={() => printOrderInvoice(order, settings || {})}
+                          className="p-1.5 rounded-lg border border-zinc-200 hover:border-[#111113] text-zinc-600 hover:text-[#111113] cursor-pointer"
+                          title="Print Invoice"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                        </button>
+                        <button
                           onClick={() => setSelectedOrder(order)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-[#111113] text-xs font-semibold text-[#111113] cursor-pointer"
                         >
@@ -199,12 +207,22 @@ const OrdersTab = () => {
                   {activeOrder.orderId}
                 </h2>
               </div>
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-500 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => printOrderInvoice(activeOrder, settings || {})}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print Invoice</span>
+                </button>
+                <button
+                  onClick={() => setSelectedOrder(null)}
+                  className="p-1.5 rounded-lg hover:bg-zinc-100 text-zinc-500 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">

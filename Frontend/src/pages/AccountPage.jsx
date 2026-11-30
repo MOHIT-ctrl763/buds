@@ -12,8 +12,11 @@ import {
   Copy,
   Check,
   Award,
+  Printer,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { printOrderInvoice } from '../lib/printInvoice';
+import { useSettings } from '../context/SettingsContext';
 import profileBg from '../assets/images/profile-bg.jpg';
 import EmailOtpVerifier from '../components/EmailOtpVerifier';
 
@@ -29,6 +32,7 @@ const STATUS_BADGE = {
 
 const AccountPage = () => {
   const navigate = useNavigate();
+  const settings = useSettings();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect') || '';
   const [mode, setMode] = useState('login'); // 'login' | 'register'
@@ -318,7 +322,15 @@ const AccountPage = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => printOrderInvoice(order, settings)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:border-[#111113] text-[#111113] text-[11px] font-bold cursor-pointer transition-colors"
+                        >
+                          <Printer className="w-3 h-3" />
+                          <span>Invoice</span>
+                        </button>
                         {['confirmed', 'calibrating'].includes(order.status) && (
                           <button
                             type="button"
