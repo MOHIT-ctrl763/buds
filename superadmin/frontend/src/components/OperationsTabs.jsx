@@ -112,6 +112,8 @@ const OperationsTabs = () => {
     deliveryPromise: '',
     maintenanceMode: false,
   });
+  const [storyItems, setStoryItems] = useState([]);
+  const [uploadingStoryIdx, setUploadingStoryIdx] = useState(null);
 
   useEffect(() => {
     if (settings) {
@@ -123,8 +125,33 @@ const OperationsTabs = () => {
         deliveryPromise: settings.deliveryPromise || '',
         maintenanceMode: Boolean(settings.maintenanceMode),
       });
+      setStoryItems(Array.isArray(settings.storyCategories) ? settings.storyCategories : []);
     }
   }, [settings]);
+
+  const handleStoryImageUpload = async (idx, file) => {
+    if (!file) return;
+    setUploadingStoryIdx(idx);
+    try {
+      const url = await adminApi.uploadToImageKit(file, '/Aud-stories');
+      setStoryItems((prev) => prev.map((it, i) => (i === idx ? { ...it, image: url } : it)));
+    } catch (err) {
+      alert(err.message || 'Image upload failed');
+    } finally {
+      setUploadingStoryIdx(null);
+    }
+  };
+
+  const handleSaveStoryStrip = async () => {
+    const cleaned = storyItems
+      .filter((it) => (it.label || '').trim() && (it.image || '').trim())
+      .map((it) => ({
+        label: it.label.trim(),
+        image: it.image.trim(),
+        link: (it.link || '/products').trim(),
+      }));
+    await updateSettings({ storyCategories: cleaned });
+  };
 
   const handleReelUpload = async (file) => {
     if (!file) return;
@@ -474,6 +501,154 @@ const OperationsTabs = () => {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+
+          {/* Mobile Top Story Strip Manager (Above Carousel) */}
+          <div className="lg:col-span-12 admin-card rounded-2xl p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-[#111113]">
+                  Mobile Top Story Strip (Above Carousel)
+                </h2>
+                <p className="text-[11px] text-zinc-500">
+                  Add quick-tap product icons shown above the carousel on mobile and choose which product each icon opens.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const auto = [
+                      {
+                        label: 'Best Deals',
+                        image: products?.[0]?.images?.[0] || products?.[0]?.image || '',
+                        link: '/products',
+                      },
+                      ...(products || []).slice(0, 4).map((p) => ({
+                        label: p.name,
+                        image: p.images?.[0] || p.image || '',
+                        link: `/product/${p.id}`,
+                      })),
+                    ];
+                    setStoryItems(auto);
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:border-[#111113] text-[11px] font-bold cursor-pointer"
+                >
+                  Auto-Fill from Products
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setStoryItems((prev) => [...prev, { label: '', image: '', link: '/products' }])
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#111113] hover:bg-[#e11d1d] text-white text-[11px] font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Story Icon</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveStoryStrip}
+                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                >
+                  Save Story Strip
+                </button>
+              </div>
+            </div>
+
+            {storyItems.length === 0 ? (
+              <p className="text-xs text-zinc-500">
+                No custom story icons saved — storefront automatically shows your live products until you customize them here.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                {storyItems.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-[#f6f6f7] border border-zinc-200 flex items-start gap-3"
+                  >
+                    <div className="w-14 h-14 rounded-xl bg-white border border-zinc-200 overflow-hidden flex items-center justify-center shrink-0">
+                      {item.image ? (
+                        <img src={item.image} alt={item.label} className="w-full h-full object-contain" />
+                      ) : (
+                        <Images className="w-4 h-4 text-zinc-300" />
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-2 min-w-0">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={item.label}
+                          onChange={(e) =>
+                            setStoryItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, label: e.target.value } : it))
+                            )
+                          }
+                          placeholder="Label (e.g. Buds Pro)"
+                          className="flex-1 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setStoryItems((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-[#e11d1d] hover:bg-red-50 cursor-pointer"
+                          title="Remove"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <select
+                        value={item.link || '/products'}
+                        onChange={(e) =>
+                          setStoryItems((prev) =>
+                            prev.map((it, i) => (i === idx ? { ...it, link: e.target.value } : it))
+                          )
+                        }
+                        className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+                      >
+                        <option value="/products">All Products (/products)</option>
+                        {(products || []).map((p) => (
+                          <option key={p.id} value={`/product/${p.id}`}>
+                            {p.name} (/product/{p.id})
+                          </option>
+                        ))}
+                      </select>
+
+                      <div className="flex gap-2">
+                        <label className="px-2.5 py-1 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer shrink-0">
+                          {uploadingStoryIdx === idx ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Upload className="w-3 h-3" />
+                          )}
+                          <span>{uploadingStoryIdx === idx ? '...' : 'Upload'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={uploadingStoryIdx !== null}
+                            onChange={(e) => handleStoryImageUpload(idx, e.target.files?.[0])}
+                          />
+                        </label>
+                        <input
+                          type="url"
+                          value={item.image}
+                          onChange={(e) =>
+                            setStoryItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, image: e.target.value } : it))
+                            )
+                          }
+                          placeholder="Image URL"
+                          className="flex-1 bg-white border border-zinc-200 rounded-lg px-2.5 py-1 text-[11px]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>

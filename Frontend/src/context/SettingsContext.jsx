@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   supportEmail: 'support@aud-audio.com',
   deliveryPromise: 'Complimentary 48H White-Glove Delivery',
   maintenanceMode: false,
+  storyCategories: [],
 };
 
 const SettingsContext = createContext(DEFAULT_SETTINGS);

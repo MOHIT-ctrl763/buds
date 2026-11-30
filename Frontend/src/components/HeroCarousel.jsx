@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
+import { useSettings } from '../context/SettingsContext';
 import {
   heroExact,
   cardBudsPro,
@@ -88,7 +89,9 @@ const SLIDES = [
 
 const HeroCarousel = () => {
   const navigate = useNavigate();
+  const settings = useSettings();
   const [slides, setSlides] = useState(SLIDES);
+  const [liveProducts, setLiveProducts] = useState([]);
   const [current, setCurrent] = useState(0);
   const touchStartX = useRef(null);
 
@@ -102,7 +105,34 @@ const HeroCarousel = () => {
         }
       })
       .catch(() => {});
+
+    api
+      .getProducts()
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setLiveProducts(res.data);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const storyItems =
+    Array.isArray(settings?.storyCategories) && settings.storyCategories.length > 0
+      ? settings.storyCategories
+      : liveProducts.length > 0
+      ? [
+          {
+            label: 'Best Deals',
+            image: liveProducts[0]?.images?.[0] || liveProducts[0]?.image || heroExact,
+            link: '/products',
+          },
+          ...liveProducts.slice(0, 4).map((p) => ({
+            label: p.name,
+            image: p.images?.[0] || p.image || cardBudsPro,
+            link: `/product/${p.id}`,
+          })),
+        ]
+      : QUICK_CATEGORIES.map((c) => ({ label: c.label, image: c.img, link: '/products' }));
 
   const nextSlide = useCallback(() => {
     setCurrent((prev) => (prev + 1) % slides.length);
@@ -132,16 +162,16 @@ const HeroCarousel = () => {
 
   return (
     <section className="relative w-full pt-[64px] sm:pt-[70px] bg-[#f6f6f7] select-none">
-      {/* Mobile Quick Category Story Strip (boAt style) */}
+      {/* Mobile Quick Category Story Strip (Super Admin managed, fallback to live products) */}
       <div className="md:hidden px-3 pt-3 pb-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
-        {QUICK_CATEGORIES.map((cat) => (
+        {storyItems.map((cat, idx) => (
           <Link
-            key={cat.label}
-            to={cat.to}
+            key={`${cat.label}-${idx}`}
+            to={cat.link || '/products'}
             className="flex flex-col items-center gap-1.5 shrink-0 w-[68px]"
           >
-            <div className="w-14 h-14 rounded-2xl bg-white border border-zinc-200 p-1.5 flex items-center justify-center shadow-xs">
-              <img src={cat.img} alt={cat.label} className="w-full h-full object-contain" />
+            <div className="w-14 h-14 rounded-2xl bg-white border border-zinc-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src={cat.image} alt={cat.label} className="w-full h-full object-contain" />
             </div>
             <span className="text-[10px] font-semibold text-zinc-700 text-center leading-tight line-clamp-1">
               {cat.label}
