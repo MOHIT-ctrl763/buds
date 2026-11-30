@@ -150,11 +150,11 @@ const HeroCarousel = () => {
         ))}
       </div>
 
-      {/* Slides Track — Adapts to banner aspect ratio so zero text cuts & zero empty space */}
+      {/* Slides Track — Taller presence on mobile with full edge-to-edge cover, zero empty space */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-3 md:mx-0 rounded-2xl md:rounded-none overflow-hidden shadow-md md:shadow-none bg-[#111113]"
+        className="relative mx-2.5 md:mx-0 rounded-2xl md:rounded-none overflow-hidden shadow-md md:shadow-none bg-[#111113]"
       >
         {slides.map((slide, idx) => {
           const isActive = idx === current;
@@ -171,14 +171,14 @@ const HeroCarousel = () => {
                 isActive
                   ? 'relative opacity-100 z-10'
                   : 'absolute inset-0 opacity-0 pointer-events-none z-0'
-              } ${slide.isFullBanner ? '' : `${slide.bgClass} text-white flex items-center h-[220px] sm:h-[440px] lg:h-[82vh]`}`}
+              } ${slide.isFullBanner ? '' : `${slide.bgClass} text-white flex items-center h-[260px] sm:h-[440px] lg:h-[82vh]`}`}
             >
               {slide.isFullBanner ? (
                 <>
                   <img
                     src={slide.image}
                     alt={slide.title || slide.imageAlt || 'Aud Banner'}
-                    className="w-full h-auto max-h-[85vh] object-cover object-center block"
+                    className="w-full h-[260px] sm:h-auto sm:max-h-[85vh] object-cover object-center block"
                   />
                   {(slide.title || slide.subtitle) ? (
                     <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent flex items-center">
