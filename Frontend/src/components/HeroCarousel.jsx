@@ -150,11 +150,11 @@ const HeroCarousel = () => {
         ))}
       </div>
 
-      {/* Slides Track — Uncropped responsive banner on mobile, full-viewport (~88vh) on desktop */}
+      {/* Slides Track — Edge-to-edge full cover banner on all screens, zero empty space */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mx-3 md:mx-0 rounded-2xl md:rounded-none aspect-[16/9] sm:aspect-auto sm:h-[440px] lg:h-[88vh] overflow-hidden shadow-md md:shadow-none bg-[#111113]"
+        className="relative mx-3 md:mx-0 rounded-2xl md:rounded-none aspect-[16/9] sm:aspect-auto sm:h-[440px] lg:h-[82vh] overflow-hidden shadow-md md:shadow-none bg-[#111113]"
       >
         <div
           className="flex w-full h-full transition-transform duration-700 ease-out"
@@ -176,7 +176,7 @@ const HeroCarousel = () => {
                   <img
                     src={slide.image}
                     alt={slide.title || slide.imageAlt || 'Aud Banner'}
-                    className="w-full h-full object-contain sm:object-cover object-center bg-[#111113]"
+                    className="w-full h-full object-cover object-center block"
                   />
                   {(slide.title || slide.subtitle) ? (
                     <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent flex items-center">
