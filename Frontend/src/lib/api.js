@@ -4,8 +4,8 @@ const rawBase = (
 ).replace(/\/+$/, '');
 const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
-const FRESH_MS = 60 * 1000; // 1 min fresh
-const STALE_MS = 10 * 60 * 1000; // 10 min stale-while-revalidate
+const FRESH_MS = 10 * 1000; // 10s fresh in-memory during navigation; reload always gets latest Super Admin edits
+const STALE_MS = 10 * 1000;
 const memCache = new Map();
 const inFlight = new Map();
 
@@ -48,36 +48,15 @@ function transformResponse(path, data) {
 }
 
 function readCachedEntry(key) {
-  const mem = memCache.get(key);
-  if (mem) return mem;
-  try {
-    const raw = sessionStorage.getItem(`aud_cache:${key}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    memCache.set(key, parsed);
-    return parsed;
-  } catch {
-    return null;
-  }
+  return memCache.get(key) || null;
 }
 
 function writeCachedEntry(key, data) {
-  const entry = { ts: Date.now(), data };
-  memCache.set(key, entry);
-  try {
-    sessionStorage.setItem(`aud_cache:${key}`, JSON.stringify(entry));
-  } catch {
-    // ignore quota errors
-  }
+  memCache.set(key, { ts: Date.now(), data });
 }
 
 function invalidateCache(key) {
   memCache.delete(key);
-  try {
-    sessionStorage.removeItem(`aud_cache:${key}`);
-  } catch {
-    // ignore
-  }
 }
 
 async function request(path, options = {}) {

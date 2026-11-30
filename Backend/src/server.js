@@ -57,7 +57,7 @@ app.get('/api/settings', async (_req, res, next) => {
     if (!settings) {
       settings = await SiteSettings.create({ key: 'global' });
     }
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'no-cache');
     res.json({ success: true, data: settings });
   } catch (err) {
     next(err);
@@ -68,7 +68,7 @@ app.get('/api/settings', async (_req, res, next) => {
 app.get('/api/carousel', async (_req, res, next) => {
   try {
     const slides = await CarouselSlide.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean();
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Cache-Control', 'no-cache');
     res.json({ success: true, count: slides.length, data: slides });
   } catch (err) {
     next(err);
