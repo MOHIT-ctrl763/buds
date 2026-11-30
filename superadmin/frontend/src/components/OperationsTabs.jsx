@@ -297,7 +297,12 @@ const OperationsTabs = () => {
               </label>
               <select
                 value={
-                  ['/products', ...(products || []).map((p) => `/product/${p.id}`)].includes(slideForm.ctaLink)
+                  [
+                    '/products',
+                    '/about',
+                    '/contact',
+                    ...(products || []).map((p) => `/product/${p.id}`),
+                  ].includes(slideForm.ctaLink)
                     ? slideForm.ctaLink
                     : '__custom__'
                 }
@@ -308,12 +313,19 @@ const OperationsTabs = () => {
                 }}
                 className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3 py-2 font-semibold text-[#111113]"
               >
-                <option value="/products">All Products (/products)</option>
-                {(products || []).map((p) => (
-                  <option key={p.id} value={`/product/${p.id}`}>
-                    {p.name} (/product/{p.id})
-                  </option>
-                ))}
+                <optgroup label="Store Pages">
+                  <option value="/products">All Products (/products)</option>
+                  <option value="/about">About Page (/about)</option>
+                  <option value="/contact">Contact / Support (/contact)</option>
+                </optgroup>
+                <optgroup label={`Products (${(products || []).length} Auto-Synced)`}>
+                  {(products || []).map((p) => (
+                    <option key={p.id} value={`/product/${p.id}`}>
+                      {p.name} — ₹{Number(p.price || 0).toLocaleString('en-IN')} (/product/{p.id})
+                      {p.isActive === false ? ' [Hidden]' : ''}
+                    </option>
+                  ))}
+                </optgroup>
                 <option value="__custom__">Custom URL...</option>
               </select>
               <input
