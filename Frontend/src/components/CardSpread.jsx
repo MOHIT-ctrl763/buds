@@ -1,45 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowUpRight, Layers } from 'lucide-react';
+import { ArrowUpRight, Layers } from 'lucide-react';
 import podFront from '../assets/images/pod-3d-front.png';
 import { api } from '../lib/api';
-
-const SIGNATURE_CARD = {
-  id: 'aud-signature',
-  name: 'Aud Signature',
-  edition: 'Two-Tone Pearl & Obsidian',
-  price: '₹2,799',
-  tag: 'Flagship',
-  image: podFront,
-  link: '/products',
-};
 
 const CardSpread = () => {
   const [isSpread, setIsSpread] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
-  const [DECK_CARDS, setDeckCards] = useState([SIGNATURE_CARD]);
+  const [DECK_CARDS, setDeckCards] = useState([]);
 
   useEffect(() => {
     api
       .getProducts()
       .then((res) => {
-        const list = Array.isArray(res.data) ? res.data.filter((p) => p.showInLineup !== false) : [];
-        if (list.length === 0) return;
-        const mapped = list.slice(0, 5).map((p) => ({
+        const list = Array.isArray(res.data)
+          ? res.data.filter((p) => p.isActive !== false && p.showInLineup !== false)
+          : [];
+        const mapped = list.slice(0, 6).map((p) => ({
           id: p.id,
           name: p.name,
           edition: p.edition || p.category,
-          price: `₹${Number(p.price).toLocaleString()}`,
+          price: `₹${Number(p.price).toLocaleString('en-IN')}`,
           tag: p.badge || p.category,
           image: p.images?.[0] || p.image || podFront,
           link: `/product/${p.id}`,
         }));
-        const mid = Math.floor(mapped.length / 2);
-        mapped.splice(mid, 0, SIGNATURE_CARD);
         setDeckCards(mapped);
       })
-      .catch(() => {});
+      .catch(() => setDeckCards([]));
   }, []);
+
+  if (DECK_CARDS.length === 0) return null;
 
   const centerIndex = (DECK_CARDS.length - 1) / 2;
 
