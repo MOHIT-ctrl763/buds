@@ -1,29 +1,13 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize2, X, RotateCw } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Volume2, VolumeX, ArrowUpRight, X } from 'lucide-react';
 import { defaultVideoClips } from '../data/videoClips';
 import { api } from '../lib/api';
+import AudLogo from './RockoLogo';
 
-/**
- * Full-width 3D Rotating Cards Ring for "Experience The Sound Reels".
- * Super-Admin ready: accepts `clips` prop and arranges them around a draggable 3D ring.
- */
-const VideoCard = ({ clip, onExpand, wasDraggedRef }) => {
+const ReelCard = ({ clip, linkedProduct, onExpand }) => {
   const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
-
-  const togglePlay = (e) => {
-    e.stopPropagation();
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setIsPlaying(true);
-    } else {
-      vid.pause();
-      setIsPlaying(false);
-    }
-  };
 
   const toggleMute = (e) => {
     e.stopPropagation();
@@ -33,93 +17,107 @@ const VideoCard = ({ clip, onExpand, wasDraggedRef }) => {
     setIsMuted(vid.muted);
   };
 
-  const handleCardClick = () => {
-    if (wasDraggedRef.current) return;
-    onExpand(clip);
-  };
+  const discountPct =
+    linkedProduct?.originalPrice && linkedProduct.originalPrice > linkedProduct.price
+      ? Math.round(((linkedProduct.originalPrice - linkedProduct.price) / linkedProduct.originalPrice) * 100)
+      : 0;
 
   return (
-    <div
-      onClick={handleCardClick}
-      className="group relative w-full h-full rounded-2xl overflow-hidden border border-zinc-800/80 hover:border-zinc-500 bg-[#111113] shadow-[0_24px_55px_rgba(17,17,19,0.28)] cursor-pointer transition-colors"
-    >
-      <video
-        ref={videoRef}
-        src={clip.videoUrl}
-        poster={clip.poster}
-        autoPlay
-        loop
-        muted={isMuted}
-        playsInline
-        draggable={false}
-        className="w-full h-full object-cover pointer-events-none transition-transform duration-700 group-hover:scale-105"
-      />
+    <div className="w-[220px] sm:w-[270px] lg:w-[290px] shrink-0 snap-start flex flex-col">
+      {/* Portrait Video Frame */}
+      <div
+        onClick={() => onExpand(clip)}
+        className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#111113] border border-zinc-200/80 shadow-sm cursor-pointer"
+      >
+        <video
+          ref={videoRef}
+          src={clip.videoUrl}
+          poster={clip.poster}
+          autoPlay
+          loop
+          muted={isMuted}
+          playsInline
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/35 pointer-events-none" />
+        {/* Subtle Top & Bottom Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/20 pointer-events-none" />
 
-      {/* Top Controls */}
-      <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-20">
-        <span className="px-2.5 py-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-md text-[10px] font-mono uppercase tracking-wider text-white font-bold">
-          {clip.tag}
-        </span>
+        {/* Top-Right Mute / Unmute Button (MOSS style) */}
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+        </button>
 
-        <div className="flex items-center gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause clip' : 'Play clip'}
-            className="w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:border-white transition-colors cursor-pointer"
-          >
-            {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-white" />}
-          </button>
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute clip' : 'Mute clip'}
-            className="w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:border-white transition-colors cursor-pointer"
-          >
-            {isMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3 text-[#e11d1d]" />}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onExpand(clip);
-            }}
-            aria-label="Expand video"
-            className="w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:border-white transition-colors cursor-pointer"
-          >
-            <Maximize2 className="w-3 h-3" />
-          </button>
-        </div>
+        {/* Bottom-Right White Circular Expand Arrow (MOSS style) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onExpand(clip);
+          }}
+          aria-label={`Play ${clip.title || 'reel'} fullscreen`}
+          className="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-white hover:scale-105 text-[#111113] shadow-lg flex items-center justify-center transition-transform cursor-pointer"
+        >
+          <ArrowUpRight className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Bottom Caption */}
-      <div className="absolute bottom-3.5 left-4 right-4 text-left z-20 pointer-events-none">
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <span className="text-[10px] font-mono text-[#e11d1d] font-bold tracking-widest uppercase">
-            Clip 0{clip.order}
-          </span>
-          <span className="text-[10px] font-mono text-zinc-300">{clip.duration}</span>
+      {/* Bottom Mini Product Strip */}
+      {linkedProduct ? (
+        <Link
+          to={`/product/${linkedProduct.id}`}
+          className="mt-2.5 flex items-center gap-2.5 px-0.5 group/prod"
+        >
+          <div className="w-9 h-9 rounded-lg bg-white border border-zinc-200 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+            <img
+              src={linkedProduct.images?.[0] || linkedProduct.image}
+              alt={linkedProduct.name}
+              className="w-full h-full object-cover rounded"
+              loading="lazy"
+            />
+          </div>
+          <div className="min-w-0 flex-1 text-left">
+            <p className="text-xs font-bold text-[#111113] group-hover/prod:text-[#e11d1d] transition-colors truncate">
+              {linkedProduct.name}
+            </p>
+            <div className="flex items-baseline gap-1.5 text-[11px] price-nums">
+              <span className="font-bold text-[#111113]">
+                ₹{Number(linkedProduct.price || 0).toLocaleString('en-IN')}
+              </span>
+              {discountPct > 0 && (
+                <>
+                  <span className="text-zinc-400 line-through text-[10px]">
+                    ₹{Number(linkedProduct.originalPrice).toLocaleString('en-IN')}
+                  </span>
+                  <span className="font-bold text-[#e11d1d] text-[10px]">
+                    -{discountPct}%
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </Link>
+      ) : (
+        <div className="mt-2.5 px-0.5 text-left">
+          <p className="text-xs font-bold text-[#111113] truncate">{clip.title}</p>
+          <p className="text-[11px] text-zinc-500 truncate">{clip.subtitle || clip.tag}</p>
         </div>
-        <h3 className="text-sm sm:text-base font-bold text-white leading-snug truncate">
-          {clip.title}
-        </h3>
-        <p className="text-[11px] text-zinc-300 mt-0.5 line-clamp-1">{clip.subtitle}</p>
-      </div>
+      )}
     </div>
   );
 };
 
-const VideoShowcase = ({ clips: propClips }) => {
-  const [clips, setClips] = useState(propClips || defaultVideoClips);
+const VideoShowcase = () => {
+  const [clips, setClips] = useState(defaultVideoClips);
+  const [products, setProducts] = useState([]);
   const [activeClip, setActiveClip] = useState(null);
-  const [angleY, setAngleY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(true);
 
   useEffect(() => {
-    if (propClips) return;
     api
       .getVideos()
       .then((res) => {
@@ -128,180 +126,133 @@ const VideoShowcase = ({ clips: propClips }) => {
         }
       })
       .catch(() => {});
-  }, [propClips]);
 
-  const ringRef = useRef({
-    dragging: false,
-    hovering: false,
-    lastX: 0,
-    vel: 0,
-    angle: 0,
-    movedDist: 0,
-  });
-  const wasDraggedRef = useRef(false);
-
-  // Build 8+ slots around the full-width 3D ring so every active reel is included
-  const baseClips = clips;
-  const totalSlots = baseClips.length > 0 ? Math.max(8, baseClips.length) : 0;
-  const ringSlots = baseClips.length > 0
-    ? Array.from({ length: totalSlots }, (_, idx) => ({
-        ...baseClips[idx % baseClips.length],
-        slotKey: `${baseClips[idx % baseClips.length].id}-slot-${idx}`,
-      }))
-    : [];
-
-  const stepAngle = ringSlots.length ? 360 / ringSlots.length : 45;
-  const ringRadius = 460; // Wide 3D radius to span across full screen width
-
-  useEffect(() => {
-    let rafId;
-    const tick = () => {
-      const r = ringRef.current;
-      if (!r.dragging) {
-        if (Math.abs(r.vel) > 0.02) {
-          r.angle += r.vel;
-          r.vel *= 0.94;
-        } else if (autoRotate && !r.hovering) {
-          r.angle -= 0.18;
+    api
+      .getProducts()
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setProducts(res.data);
         }
-      }
-      setAngleY(r.angle);
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [autoRotate]);
-
-  const handlePointerDown = useCallback((e) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const r = ringRef.current;
-    r.dragging = true;
-    r.lastX = e.clientX;
-    r.vel = 0;
-    r.movedDist = 0;
-    wasDraggedRef.current = false;
-    setIsDragging(true);
+      })
+      .catch(() => {});
   }, []);
 
-  const handlePointerMove = useCallback((e) => {
-    const r = ringRef.current;
-    if (!r.dragging) return;
-    const dx = e.clientX - r.lastX;
-    r.lastX = e.clientX;
-    r.movedDist += Math.abs(dx);
-    if (r.movedDist > 6) {
-      wasDraggedRef.current = true;
-    }
-    r.vel = dx * 0.25;
-    r.angle += dx * 0.32;
-  }, []);
+  if (!clips || clips.length === 0) return null;
 
-  const handlePointerUp = useCallback(() => {
-    ringRef.current.dragging = false;
-    setIsDragging(false);
-    setTimeout(() => {
-      wasDraggedRef.current = false;
-    }, 60);
-  }, []);
+  const firstProduct = products[0] || null;
+  const firstDiscount =
+    firstProduct?.originalPrice && firstProduct.originalPrice > firstProduct.price
+      ? Math.round(((firstProduct.originalPrice - firstProduct.price) / firstProduct.originalPrice) * 100)
+      : 0;
 
   return (
-    <section className="w-full py-16 sm:py-24 bg-white border-y border-zinc-200 relative overflow-hidden select-none">
-      {/* Header */}
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-6 mb-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-        <div>
-          <div className="inline-flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e11d1d]" />
-            <span className="text-[11px] font-bold tracking-[0.22em] text-zinc-500 uppercase">
-              Aud In Motion
-            </span>
+    <section className="py-14 sm:py-20 bg-white border-y border-zinc-200/80 relative overflow-hidden">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 relative z-10">
+        {/* Section Heading */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 sm:mb-9">
+          <div className="text-left">
+            <div className="inline-flex items-center gap-2 mb-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e11d1d]" />
+              <span className="text-[11px] font-bold tracking-[0.22em] text-zinc-500 uppercase">
+                Aud In Motion
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-[34px] font-bold text-[#111113] tracking-[-0.025em] font-display">
+              Experience The Sound Reels
+            </h2>
           </div>
-          <h2 className="text-2xl sm:text-[34px] font-extrabold text-[#111113] font-display tracking-[-0.025em]">
-            Experience The Sound Reels
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-md">
-            Drag anywhere across the 3D ring to rotate through our curated acoustic video clips.
-          </p>
+
+          <Link
+            to="/products"
+            className="text-xs font-bold uppercase tracking-wider text-[#111113] hover:text-[#e11d1d] transition-colors self-start sm:self-auto"
+          >
+            Shop All Audio →
+          </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAutoRotate((a) => !a)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f6f6f7] border border-zinc-300 text-xs font-bold text-[#111113] hover:border-[#111113] transition-colors cursor-pointer"
-        >
-          <RotateCw className={`w-3.5 h-3.5 text-[#e11d1d] ${autoRotate ? 'animate-spin' : ''}`} />
-          <span>{autoRotate ? 'Pause Ring' : 'Auto Rotate'}</span>
-        </button>
-      </div>
+        {/* MOSS-Style Horizontal Video Reels Strip */}
+        <div className="flex gap-4 sm:gap-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {/* First Brand Feature Card (MOSS style) */}
+          <div className="hidden sm:flex w-[260px] lg:w-[285px] shrink-0 snap-start flex-col">
+            <Link
+              to="/products"
+              className="group relative aspect-[3/4] rounded-2xl bg-[#f6f6f7] border border-zinc-200/80 flex items-center justify-center p-6 overflow-hidden"
+            >
+              <AudLogo variant="dark" className="scale-110 transition-transform duration-300 group-hover:scale-125" />
+              <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-[#111113] shadow-md flex items-center justify-center transition-transform group-hover:scale-105">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </Link>
 
-      {/* Full-Screen-Width Draggable 3D Rotating Cards Stage */}
-      <div
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onPointerEnter={() => { ringRef.current.hovering = true; }}
-        onPointerLeave={() => {
-          ringRef.current.hovering = false;
-          ringRef.current.dragging = false;
-          setIsDragging(false);
-        }}
-        className={`relative w-full h-[380px] sm:h-[440px] flex items-center justify-center overflow-hidden touch-none ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
-        style={{ perspective: '1500px' }}
-      >
-        <div
-          className="relative w-[220px] sm:w-[265px] h-[290px] sm:h-[340px] flex items-center justify-center will-change-transform"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: `translateZ(-${ringRadius}px) rotateX(-4deg) rotateY(${angleY}deg)`,
-          }}
-        >
-          {ringSlots.map((clip, idx) => {
-            const cardAngle = idx * stepAngle;
-            const rel = ((((cardAngle + angleY) % 360) + 540) % 360) - 180;
-            const opacity = Math.max(0.28, 1 - Math.abs(rel) / 165);
-
-            return (
-              <div
-                key={clip.slotKey}
-                style={{
-                  transform: `rotateY(${cardAngle}deg) translateZ(${ringRadius}px)`,
-                  opacity,
-                  backfaceVisibility: 'hidden',
-                }}
-                className="absolute inset-0"
+            {firstProduct && (
+              <Link
+                to={`/product/${firstProduct.id}`}
+                className="mt-2.5 flex items-center gap-2.5 px-0.5 group/prod"
               >
-                <VideoCard
-                  clip={clip}
-                  onExpand={setActiveClip}
-                  wasDraggedRef={wasDraggedRef}
-                />
-              </div>
+                <div className="w-9 h-9 rounded-lg bg-white border border-zinc-200 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                  <img
+                    src={firstProduct.images?.[0] || firstProduct.image}
+                    alt={firstProduct.name}
+                    className="w-full h-full object-cover rounded"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="text-xs font-bold text-[#111113] group-hover/prod:text-[#e11d1d] transition-colors truncate">
+                    {firstProduct.name}
+                  </p>
+                  <div className="flex items-baseline gap-1.5 text-[11px] price-nums">
+                    <span className="font-bold text-[#111113]">
+                      ₹{Number(firstProduct.price || 0).toLocaleString('en-IN')}
+                    </span>
+                    {firstDiscount > 0 && (
+                      <>
+                        <span className="text-zinc-400 line-through text-[10px]">
+                          ₹{Number(firstProduct.originalPrice).toLocaleString('en-IN')}
+                        </span>
+                        <span className="font-bold text-[#e11d1d] text-[10px]">
+                          -{firstDiscount}%
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            )}
+          </div>
+
+          {/* Portrait Video Reel Cards */}
+          {clips.map((clip, idx) => {
+            const linkedProduct =
+              products.find((p) => p.id === clip.productId) ||
+              (products.length > 0 ? products[idx % products.length] : null);
+            return (
+              <ReelCard
+                key={clip.id || clip._id || idx}
+                clip={clip}
+                linkedProduct={linkedProduct}
+                onExpand={setActiveClip}
+              />
             );
           })}
         </div>
-
-        {/* Soft Left & Right Edge Fade */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-white to-transparent z-30" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-white to-transparent z-30" />
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Full-Screen Reel Lightbox Modal */}
       {activeClip && (
         <div
           onClick={() => setActiveClip(null)}
-          className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl rounded-3xl overflow-hidden bg-[#111113] border border-zinc-800 shadow-2xl"
+            className="relative max-w-md w-full rounded-3xl overflow-hidden bg-[#111113] border border-white/15 shadow-2xl"
           >
             <button
               type="button"
               onClick={() => setActiveClip(null)}
-              aria-label="Close video"
-              className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-black/75 border border-white/20 flex items-center justify-center text-white hover:border-white cursor-pointer"
+              aria-label="Close reel"
+              className="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -311,18 +262,22 @@ const VideoShowcase = ({ clips: propClips }) => {
               poster={activeClip.poster}
               controls
               autoPlay
+              playsInline
               className="w-full max-h-[75vh] object-contain bg-black"
             />
 
-            <div className="p-5 text-left border-t border-zinc-800 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#e11d1d] font-bold">
-                  {activeClip.tag}
-                </span>
-                <h3 className="text-lg font-bold text-white font-display">{activeClip.title}</h3>
-                <p className="text-xs text-zinc-400">{activeClip.subtitle}</p>
+            <div className="p-4 flex items-center justify-between gap-3 bg-[#111113] text-white border-t border-white/10">
+              <div className="min-w-0">
+                <p className="text-sm font-bold truncate">{activeClip.title}</p>
+                <p className="text-xs text-zinc-400 truncate">{activeClip.subtitle}</p>
               </div>
-              <span className="text-xs font-mono text-zinc-300">{activeClip.duration}</span>
+              <Link
+                to="/products"
+                onClick={() => setActiveClip(null)}
+                className="px-4 py-2 rounded-xl bg-[#e11d1d] hover:bg-red-600 text-white text-xs font-bold shrink-0"
+              >
+                Shop Now
+              </Link>
             </div>
           </div>
         </div>
