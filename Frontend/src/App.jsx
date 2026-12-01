@@ -31,6 +31,7 @@ function AppContent() {
   const settings = useSettings();
 
   useEffect(() => {
+    api.getCarousel().catch(() => {});
     api.getProducts().catch(() => {});
   }, []);
 
