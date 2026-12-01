@@ -177,9 +177,9 @@ const HeroCarousel = () => {
   };
 
   return (
-    <section className="relative w-full pt-[64px] sm:pt-[70px] bg-[#f6f6f7] select-none">
+    <section className="relative w-full pt-[88px] sm:pt-[90px] bg-[#f6f6f7] select-none">
       {/* Mobile Quick Category Story Strip (Super Admin managed, fallback to live products) */}
-      <div className="md:hidden px-3 pt-3 pb-2.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
+      <div className="md:hidden px-3 pt-2 pb-4 flex items-center gap-3 overflow-x-auto no-scrollbar">
         {storyItems.map((cat, idx) => (
           <Link
             key={`${cat.label}-${idx}`}
