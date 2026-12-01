@@ -14,9 +14,17 @@ const DEFAULT_SETTINGS = {
 const SettingsContext = createContext(DEFAULT_SETTINGS);
 
 export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState(() => {
+    const cached = api.getCached('/settings')?.data;
+    return cached ? { ...DEFAULT_SETTINGS, ...cached } : DEFAULT_SETTINGS;
+  });
 
   useEffect(() => {
+    const unsub = api.subscribe('/settings', (res) => {
+      if (res?.data) {
+        setSettings((prev) => ({ ...prev, ...res.data }));
+      }
+    });
     api
       .getSettings()
       .then((res) => {
@@ -25,6 +33,7 @@ export const SettingsProvider = ({ children }) => {
         }
       })
       .catch(() => {});
+    return unsub;
   }, []);
 
   return (

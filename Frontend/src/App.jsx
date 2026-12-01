@@ -31,8 +31,10 @@ function AppContent() {
   const settings = useSettings();
 
   useEffect(() => {
-    api.getCarousel().catch(() => {});
-    api.getProducts().catch(() => {});
+    api.bootstrap().catch(() => {
+      api.getCarousel().catch(() => {});
+      api.getProducts().catch(() => {});
+    });
   }, []);
 
   if (settings.maintenanceMode) {

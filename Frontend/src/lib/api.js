@@ -4,10 +4,11 @@ const rawBase = (
 ).replace(/\/+$/, '');
 const API_BASE = rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`;
 
-const FRESH_MS = 10 * 1000; // 10s fresh in-memory during navigation; reload always gets latest Super Admin edits
-const STALE_MS = 10 * 1000;
+const FRESH_MS = 10 * 1000; // Revalidate in background if older than 10s
+const STALE_MS = 24 * 60 * 60 * 1000; // Serve persisted data instantly for up to 24h while revalidating
 const memCache = new Map();
 const inFlight = new Map();
+const listeners = new Map();
 
 export function optimizeImageUrl(url, width = 900) {
   if (!url || typeof url !== 'string') return url;
@@ -48,15 +49,49 @@ function transformResponse(path, data) {
 }
 
 function readCachedEntry(key) {
-  return memCache.get(key) || null;
+  const mem = memCache.get(key);
+  if (mem) return mem;
+  try {
+    const raw = localStorage.getItem(`aud_swr:${key}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    memCache.set(key, parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function notifyListeners(key, data) {
+  const subs = listeners.get(key);
+  if (!subs) return;
+  subs.forEach((cb) => {
+    try {
+      cb(data);
+    } catch {
+      // ignore subscriber errors
+    }
+  });
 }
 
 function writeCachedEntry(key, data) {
-  memCache.set(key, { ts: Date.now(), data });
+  const entry = { ts: Date.now(), data };
+  memCache.set(key, entry);
+  try {
+    localStorage.setItem(`aud_swr:${key}`, JSON.stringify(entry));
+  } catch {
+    // ignore storage quota errors
+  }
+  notifyListeners(key, data);
 }
 
 function invalidateCache(key) {
   memCache.delete(key);
+  try {
+    localStorage.removeItem(`aud_swr:${key}`);
+  } catch {
+    // ignore
+  }
 }
 
 async function request(path, options = {}) {
@@ -100,7 +135,6 @@ async function cachedGet(path) {
   }
 
   if (cached && age < STALE_MS) {
-    // Return stale data instantly and refresh in background
     fetchAndCache(path).catch(() => {});
     return cached.data;
   }
@@ -109,6 +143,42 @@ async function cachedGet(path) {
 }
 
 export const api = {
+  getCached: (path) => {
+    const entry = readCachedEntry(path);
+    return entry && Date.now() - entry.ts < STALE_MS ? entry.data : null;
+  },
+  subscribe: (path, cb) => {
+    if (!listeners.has(path)) listeners.set(path, new Set());
+    listeners.get(path).add(cb);
+    return () => listeners.get(path)?.delete(cb);
+  },
+  bootstrap: () => {
+    if (inFlight.has('/bootstrap')) return inFlight.get('/bootstrap');
+    const promise = request('/bootstrap')
+      .then((res) => {
+        const d = res?.data;
+        if (d) {
+          if (Array.isArray(d.products)) {
+            writeCachedEntry('/products', transformResponse('/products', { success: true, count: d.products.length, data: d.products }));
+          }
+          if (Array.isArray(d.carousel)) {
+            writeCachedEntry('/carousel', transformResponse('/carousel', { success: true, count: d.carousel.length, data: d.carousel }));
+          }
+          if (Array.isArray(d.videos)) {
+            writeCachedEntry('/videos', { success: true, count: d.videos.length, data: d.videos });
+          }
+          if (d.settings) {
+            writeCachedEntry('/settings', { success: true, data: d.settings });
+          }
+        }
+        return res;
+      })
+      .finally(() => {
+        inFlight.delete('/bootstrap');
+      });
+    inFlight.set('/bootstrap', promise);
+    return promise;
+  },
   getProducts: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return cachedGet(`/products${query ? `?${query}` : ''}`);
@@ -120,7 +190,6 @@ export const api = {
       if (Date.now() - direct.ts >= FRESH_MS) fetchAndCache(path).catch(() => {});
       return direct.data;
     }
-    // Instant fallback from cached /products list while fetching full detail
     const listCached = readCachedEntry('/products');
     if (listCached && Date.now() - listCached.ts < STALE_MS && Array.isArray(listCached.data?.data)) {
       const found = listCached.data.data.find((p) => p.id === id);

@@ -113,11 +113,24 @@ const ReelCard = ({ clip, linkedProduct, onExpand }) => {
 };
 
 const VideoShowcase = () => {
-  const [clips, setClips] = useState(defaultVideoClips);
-  const [products, setProducts] = useState([]);
+  const [clips, setClips] = useState(() => {
+    const cached = api.getCached('/videos')?.data;
+    return Array.isArray(cached) && cached.length > 0 ? cached : defaultVideoClips;
+  });
+  const [products, setProducts] = useState(() => {
+    const cached = api.getCached('/products')?.data;
+    return Array.isArray(cached) ? cached : [];
+  });
   const [activeClip, setActiveClip] = useState(null);
 
   useEffect(() => {
+    const unsubVideos = api.subscribe('/videos', (res) => {
+      if (Array.isArray(res?.data) && res.data.length > 0) setClips(res.data);
+    });
+    const unsubProducts = api.subscribe('/products', (res) => {
+      if (Array.isArray(res?.data)) setProducts(res.data);
+    });
+
     api
       .getVideos()
       .then((res) => {
@@ -135,6 +148,11 @@ const VideoShowcase = () => {
         }
       })
       .catch(() => {});
+
+    return () => {
+      unsubVideos();
+      unsubProducts();
+    };
   }, []);
 
   if (!clips || clips.length === 0) return null;

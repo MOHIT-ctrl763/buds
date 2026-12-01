@@ -90,33 +90,56 @@ const SLIDES = [
 const HeroCarousel = () => {
   const navigate = useNavigate();
   const settings = useSettings();
-  const [slides, setSlides] = useState([]);
-  const [carouselLoaded, setCarouselLoaded] = useState(false);
-  const [liveProducts, setLiveProducts] = useState([]);
+  const [slides, setSlides] = useState(() => {
+    const cached = api.getCached('/carousel')?.data;
+    return Array.isArray(cached) && cached.length > 0
+      ? cached.map((s) => ({ ...s, id: s._id || s.id }))
+      : [];
+  });
+  const [carouselLoaded, setCarouselLoaded] = useState(() => {
+    const cached = api.getCached('/carousel')?.data;
+    return Array.isArray(cached) && cached.length > 0;
+  });
+  const [liveProducts, setLiveProducts] = useState(() => {
+    const cached = api.getCached('/products')?.data;
+    return Array.isArray(cached) ? cached : [];
+  });
   const [current, setCurrent] = useState(0);
   const touchStartX = useRef(null);
 
   useEffect(() => {
+    const applySlides = (list) => {
+      if (Array.isArray(list) && list.length > 0) {
+        const activeSlides = list.map((s) => ({ ...s, id: s._id || s.id }));
+        setSlides(activeSlides);
+        activeSlides.forEach((s) => {
+          if (s.image) {
+            const pre = new Image();
+            pre.src = s.image;
+          }
+        });
+      }
+    };
+
+    const unsubCarousel = api.subscribe('/carousel', (res) => {
+      applySlides(res?.data);
+      setCarouselLoaded(true);
+    });
+    const unsubProducts = api.subscribe('/products', (res) => {
+      if (Array.isArray(res?.data)) setLiveProducts(res.data);
+    });
+
     api
       .getCarousel()
       .then((res) => {
         if (Array.isArray(res.data) && res.data.length > 0) {
-          const activeSlides = res.data.map((s) => ({ ...s, id: s._id || s.id }));
-          setSlides(activeSlides);
-          setCurrent(0);
-          // Preload all visible Super Admin carousel banner images immediately
-          activeSlides.forEach((s) => {
-            if (s.image) {
-              const pre = new Image();
-              pre.src = s.image;
-            }
-          });
+          applySlides(res.data);
         } else {
           setSlides(SLIDES);
         }
       })
       .catch(() => {
-        setSlides(SLIDES);
+        setSlides((prev) => (prev.length > 0 ? prev : SLIDES));
       })
       .finally(() => {
         setCarouselLoaded(true);
@@ -130,6 +153,11 @@ const HeroCarousel = () => {
         }
       })
       .catch(() => {});
+
+    return () => {
+      unsubCarousel();
+      unsubProducts();
+    };
   }, []);
 
   const storyItems =

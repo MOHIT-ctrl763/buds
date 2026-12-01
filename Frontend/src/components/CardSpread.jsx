@@ -30,30 +30,43 @@ const CardSpread = () => {
   const [stageWidth, setStageWidth] = useState(() =>
     typeof window !== 'undefined' ? Math.min(window.innerWidth - 40, 1180) : 1024
   );
-  const [deckCards, setDeckCards] = useState([]);
+  const mapDeck = (rawList) => {
+    const list = Array.isArray(rawList)
+      ? rawList.filter((p) => p.isActive !== false && p.showInLineup !== false)
+      : [];
+    return list.slice(0, 6).map((p) => ({
+      id: p.id,
+      name: p.name,
+      edition: p.edition || p.category,
+      price: `₹${Number(p.price).toLocaleString('en-IN')}`,
+      tag: p.badge || p.category,
+      image: p.images?.[0] || p.image || podFront,
+      link: `/product/${p.id}`,
+    }));
+  };
+
+  const [deckCards, setDeckCards] = useState(() =>
+    mapDeck(api.getCached('/products')?.data)
+  );
 
   useEffect(() => {
+    if (deckCards.length > 0) {
+      setActiveMobileIdx(Math.floor(deckCards.length / 2));
+    }
+  }, [deckCards.length]);
+
+  useEffect(() => {
+    const unsub = api.subscribe('/products', (res) => {
+      const mapped = mapDeck(res?.data);
+      setDeckCards(mapped);
+    });
     api
       .getProducts()
       .then((res) => {
-        const list = Array.isArray(res.data)
-          ? res.data.filter((p) => p.isActive !== false && p.showInLineup !== false)
-          : [];
-        const mapped = list.slice(0, 6).map((p) => ({
-          id: p.id,
-          name: p.name,
-          edition: p.edition || p.category,
-          price: `₹${Number(p.price).toLocaleString('en-IN')}`,
-          tag: p.badge || p.category,
-          image: p.images?.[0] || p.image || podFront,
-          link: `/product/${p.id}`,
-        }));
-        setDeckCards(mapped);
-        if (mapped.length > 0) {
-          setActiveMobileIdx(Math.floor(mapped.length / 2));
-        }
+        setDeckCards(mapDeck(res.data));
       })
-      .catch(() => setDeckCards([]));
+      .catch(() => {});
+    return unsub;
   }, []);
 
   useEffect(() => {

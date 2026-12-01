@@ -7,6 +7,8 @@ import morgan from 'morgan';
 import connectDB from './config/db.js';
 import SiteSettings from './models/SiteSettings.js';
 import CarouselSlide from './models/CarouselSlide.js';
+import Product from './models/Product.js';
+import VideoClip from './models/VideoClip.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 import productRoutes from './routes/productRoutes.js';
@@ -70,6 +72,26 @@ app.get('/api/carousel', async (_req, res, next) => {
     const slides = await CarouselSlide.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean();
     res.set('Cache-Control', 'no-cache');
     res.json({ success: true, count: slides.length, data: slides });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Single-request Storefront Bootstrap (Products + Carousel + Videos + Settings)
+app.get('/api/bootstrap', async (_req, res, next) => {
+  try {
+    const [products, carousel, videos, settingsDoc] = await Promise.all([
+      Product.find({ isActive: true }).sort({ createdAt: 1 }).lean(),
+      CarouselSlide.find({ isActive: true }).sort({ order: 1, createdAt: 1 }).lean(),
+      VideoClip.find({ isActive: true }).sort({ order: 1 }).lean(),
+      SiteSettings.findOne({ key: 'global' }).lean(),
+    ]);
+    const settings = settingsDoc || (await SiteSettings.create({ key: 'global' }));
+    res.set('Cache-Control', 'no-cache');
+    res.json({
+      success: true,
+      data: { products, carousel, videos, settings },
+    });
   } catch (err) {
     next(err);
   }
