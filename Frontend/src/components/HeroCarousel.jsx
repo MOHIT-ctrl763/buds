@@ -186,8 +186,8 @@ const HeroCarousel = () => {
             to={cat.link || '/products'}
             className="flex flex-col items-center gap-1.5 shrink-0 w-[68px]"
           >
-            <div className="w-14 h-14 rounded-2xl bg-white border border-zinc-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden">
-              <img src={cat.image} alt={cat.label} className="w-full h-full object-contain" />
+            <div className="w-14 h-14 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center shadow-xs overflow-hidden">
+              <img src={cat.image} alt={cat.label} className="w-full h-full object-cover" />
             </div>
             <span className="text-[10px] font-semibold text-zinc-700 text-center leading-tight line-clamp-1">
               {cat.label}

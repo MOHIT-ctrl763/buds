@@ -570,7 +570,7 @@ const OperationsTabs = () => {
                   >
                     <div className="w-14 h-14 rounded-xl bg-white border border-zinc-200 overflow-hidden flex items-center justify-center shrink-0">
                       {item.image ? (
-                        <img src={item.image} alt={item.label} className="w-full h-full object-contain" />
+                        <img src={item.image} alt={item.label} className="w-full h-full object-cover" />
                       ) : (
                         <Images className="w-4 h-4 text-zinc-300" />
                       )}
@@ -601,12 +601,18 @@ const OperationsTabs = () => {
                       </div>
 
                       <select
-                        value={item.link || '/products'}
-                        onChange={(e) =>
-                          setStoryItems((prev) =>
-                            prev.map((it, i) => (i === idx ? { ...it, link: e.target.value } : it))
-                          )
+                        value={
+                          ['/products', ...(products || []).map((p) => `/product/${p.id}`)].includes(item.link)
+                            ? item.link
+                            : '__custom__'
                         }
+                        onChange={(e) => {
+                          if (e.target.value !== '__custom__') {
+                            setStoryItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, link: e.target.value } : it))
+                            );
+                          }
+                        }}
                         className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                       >
                         <option value="/products">All Products (/products)</option>
@@ -615,7 +621,19 @@ const OperationsTabs = () => {
                             {p.name} (/product/{p.id})
                           </option>
                         ))}
+                        <option value="__custom__">Custom Route...</option>
                       </select>
+                      <input
+                        type="text"
+                        value={item.link || ''}
+                        onChange={(e) =>
+                          setStoryItems((prev) =>
+                            prev.map((it, i) => (i === idx ? { ...it, link: e.target.value } : it))
+                          )
+                        }
+                        placeholder="Route (e.g. /product/aud-pulse-x or /products)"
+                        className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1 text-[11px] font-mono"
+                      />
 
                       <div className="flex gap-2">
                         <label className="px-2.5 py-1 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer shrink-0">
