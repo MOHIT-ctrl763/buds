@@ -55,23 +55,23 @@ const Bestsellers = () => {
           </Link>
         </div>
 
-        {/* 4 Cards — horizontal scroll on mobile (boAt style), 4-col grid on desktop */}
-        <div className="flex overflow-x-auto gap-3.5 pb-2 snap-x snap-mandatory sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible">
+        {/* 2-Column Grid on Mobile (boAt style, no horizontal scroll), 4-Col Grid on Desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {products.map((product) => (
             <div
               key={product.id}
-              className="luxury-card group relative rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between min-w-[210px] w-[210px] sm:w-auto sm:min-w-0 snap-start shrink-0"
+              className="luxury-card group relative rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between"
             >
               {product.badge && (
-                <div className="absolute top-3 left-3 z-20">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide text-white shadow-sm ${product.badgeColor}`}>
+                <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20">
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide text-white shadow-sm ${product.badgeColor}`}>
                     <span>{product.badgeIcon}</span>
                     <span>{product.badge}</span>
                   </span>
                 </div>
               )}
 
-              <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-3.5 bg-[#121215] border border-zinc-200/80 flex items-center justify-center p-3">
+              <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 sm:mb-3.5 bg-[#121215] border border-zinc-200/80 flex items-center justify-center p-2 sm:p-3">
                 <Link to={`/product/${product.id}`} className="w-full h-full flex items-center justify-center">
                   <img
                     src={product.image}
@@ -82,27 +82,27 @@ const Bestsellers = () => {
                 </Link>
               </div>
 
-              <div className="text-left px-1 mb-4">
+              <div className="text-left px-0.5 sm:px-1 mb-3 sm:mb-4">
                 <Link to={`/product/${product.id}`}>
-                  <h3 className="text-[15px] sm:text-base font-bold text-[#111113] hover:text-[#e11d1d] transition-colors leading-snug line-clamp-1">
+                  <h3 className="text-[13px] sm:text-base font-bold text-[#111113] hover:text-[#e11d1d] transition-colors leading-snug line-clamp-1">
                     {product.name}
                   </h3>
                 </Link>
 
-                <p className="text-xs text-zinc-600 font-medium mt-1 mb-3 line-clamp-1">
+                <p className="text-[11px] sm:text-xs text-zinc-600 font-medium mt-0.5 sm:mt-1 mb-2 sm:mb-3 line-clamp-1">
                   {product.tagline}
                 </p>
 
-                <div className="flex items-baseline gap-2 flex-wrap">
-                  <span className="text-lg font-extrabold text-[#111113] price-nums">
+                <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                  <span className="text-sm sm:text-lg font-extrabold text-[#111113] price-nums">
                     ₹{product.price.toLocaleString('en-IN')}
                   </span>
                   {product.originalPrice > product.price && (
                     <>
-                      <span className="text-xs text-zinc-500 line-through price-nums">
+                      <span className="text-[10px] sm:text-xs text-zinc-500 line-through price-nums">
                         ₹{product.originalPrice.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-[11px] font-bold text-emerald-700">
+                      <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700">
                         {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% off
                       </span>
                     </>
@@ -112,9 +112,9 @@ const Bestsellers = () => {
 
               <button
                 onClick={() => addToCart(product, 1)}
-                className="w-full py-2.5 px-4 rounded-full bg-[#111113] text-white text-xs font-bold tracking-wider uppercase hover:bg-[#27272a] flex items-center justify-center gap-2 transition-colors active:scale-95 cursor-pointer"
+                className="w-full py-2 sm:py-2.5 px-2 sm:px-4 rounded-full bg-[#111113] text-white text-[10px] sm:text-xs font-bold tracking-wider uppercase hover:bg-[#27272a] flex items-center justify-center gap-1.5 sm:gap-2 transition-colors active:scale-95 cursor-pointer"
               >
-                <ShoppingCart className="w-3.5 h-3.5 text-white" />
+                <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
                 <span>Add to Cart</span>
               </button>
             </div>
