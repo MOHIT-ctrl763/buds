@@ -167,10 +167,12 @@ const ProductDetailPage = () => {
           <div className="lg:col-span-6">
             <div className="sticky top-28">
               <div
-                onMouseEnter={() => activeMediaIndex !== 'video' && setIsZooming(true)}
+                onMouseEnter={() => {
+                  if (activeMediaIndex !== 'video' && window.innerWidth >= 1024) setIsZooming(true);
+                }}
                 onMouseLeave={() => setIsZooming(false)}
                 onMouseMove={(e) => {
-                  if (activeMediaIndex === 'video') return;
+                  if (activeMediaIndex === 'video' || window.innerWidth < 1024) return;
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
                   const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
@@ -178,12 +180,12 @@ const ProductDetailPage = () => {
                 }}
                 onClick={() => {
                   if (activeMediaIndex !== 'video') {
-                    setModalZoom(2);
+                    setModalZoom(window.innerWidth >= 1024 ? 2 : 1);
                     setZoomModalOpen(true);
                   }
                 }}
                 className={`relative aspect-[4/3.6] sm:aspect-square rounded-3xl overflow-hidden border border-zinc-200 bg-[#111113] shadow-xl group ${
-                  activeMediaIndex !== 'video' ? 'cursor-zoom-in' : ''
+                  activeMediaIndex !== 'video' ? 'cursor-pointer lg:cursor-zoom-in' : ''
                 }`}
               >
                 {product.badge && (
@@ -195,7 +197,7 @@ const ProductDetailPage = () => {
                   </div>
                 )}
 
-                {/* Magnifying Glass Trigger Pill */}
+                {/* Magnifying Glass Trigger Pill (Desktop only) */}
                 {activeMediaIndex !== 'video' && (
                   <button
                     type="button"
@@ -205,10 +207,10 @@ const ProductDetailPage = () => {
                       setZoomModalOpen(true);
                     }}
                     aria-label="Zoom product image"
-                    className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#111113] text-[10px] font-bold shadow-md backdrop-blur-sm transition-transform active:scale-95 cursor-pointer"
+                    className="hidden lg:inline-flex absolute top-5 right-5 z-20 items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#111113] text-[10px] font-bold shadow-md backdrop-blur-sm transition-transform active:scale-95 cursor-pointer"
                   >
                     <ZoomIn className="w-3.5 h-3.5 text-[#e11d1d]" />
-                    <span className="hidden sm:inline">{isZooming ? '2.3x Loupe' : 'Zoom'}</span>
+                    <span>{isZooming ? '2.3x Loupe' : 'Zoom'}</span>
                   </button>
                 )}
 
@@ -879,20 +881,22 @@ const ProductDetailPage = () => {
               <p className="text-[11px] text-zinc-400">Pinch or use zoom controls to inspect details</p>
             </div>
             <div className="flex items-center gap-2">
-              {[1, 2, 3].map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setModalZoom(lvl)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                    modalZoom === lvl
-                      ? 'bg-[#e11d1d] text-white'
-                      : 'bg-white/10 hover:bg-white/20 text-white'
-                  }`}
-                >
-                  {lvl}x
-                </button>
-              ))}
+              <div className="hidden lg:flex items-center gap-2">
+                {[1, 2, 3].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setModalZoom(lvl)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                      modalZoom === lvl
+                        ? 'bg-[#e11d1d] text-white'
+                        : 'bg-white/10 hover:bg-white/20 text-white'
+                    }`}
+                  >
+                    {lvl}x
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => setZoomModalOpen(false)}
@@ -906,14 +910,22 @@ const ProductDetailPage = () => {
 
           <div
             onClick={(e) => e.stopPropagation()}
+            style={{ touchAction: 'pinch-zoom pan-x pan-y' }}
             className="flex-1 my-4 overflow-auto flex items-center justify-center max-w-5xl w-full mx-auto rounded-2xl bg-black/50 border border-white/10"
           >
             <img
               src={galleryImages[activeMediaIndex] || product.highResImage || product.image}
               alt={product.name}
-              onClick={() => setModalZoom((z) => (z >= 3 ? 1 : z + 1))}
-              style={{ transform: `scale(${modalZoom})` }}
-              className="max-h-[70vh] w-auto object-contain transition-transform duration-200 cursor-zoom-in origin-center"
+              onClick={() => {
+                if (window.innerWidth >= 1024) {
+                  setModalZoom((z) => (z >= 3 ? 1 : z + 1));
+                }
+              }}
+              style={{
+                transform: `scale(${modalZoom})`,
+                touchAction: 'pinch-zoom pan-x pan-y',
+              }}
+              className="w-full lg:w-auto max-h-[78vh] object-contain transition-transform duration-200 lg:cursor-zoom-in origin-center"
             />
           </div>
 
