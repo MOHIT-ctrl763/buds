@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
   createOrder,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
   getMyOrders,
   getOrderById,
   getAllOrders,
@@ -12,6 +14,8 @@ import { protect, adminOnly } from '../middleware/auth.js';
 
 const router = Router();
 
+router.post('/create-payment', protect, createRazorpayOrder);
+router.post('/verify-payment', protect, verifyRazorpayPayment);
 router.post('/', protect, createOrder);
 router.get('/my', protect, getMyOrders);
 router.post('/:orderId/cancel', protect, cancelMyOrder);

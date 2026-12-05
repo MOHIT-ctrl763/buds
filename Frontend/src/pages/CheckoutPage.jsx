@@ -5,6 +5,26 @@ import { api } from '../lib/api';
 import EmailOtpVerifier from '../components/EmailOtpVerifier';
 import { ShieldCheck, CheckCircle2, CreditCard, QrCode, Truck, ArrowLeft, Sparkles, Award, Lock } from 'lucide-react';
 
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(true), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
 const CheckoutPage = () => {
   const { cartItems, cartSubtotal, appliedPromo, clearCart } = useCart();
   const navigate = useNavigate();
@@ -60,6 +80,7 @@ const CheckoutPage = () => {
 
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [paymentRef, setPaymentRef] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -121,13 +142,78 @@ const CheckoutPage = () => {
           engravingText: item.engravingText || '',
         })),
       };
-      const res = await api.createOrder(payload);
-      setOrderId(res.data.orderId);
-      setOrderPlaced(true);
-      clearCart();
+
+      if (paymentMethod === 'cod') {
+        const res = await api.createOrder(payload);
+        setOrderId(res.data.orderId);
+        setPaymentRef('');
+        setOrderPlaced(true);
+        clearCart();
+        setSubmitting(false);
+        return;
+      }
+
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !window.Razorpay) {
+        throw new Error('Unable to load Razorpay payment gateway. Please check your internet connection.');
+      }
+
+      const paymentOrderRes = await api.createPaymentOrder(payload);
+      const { keyId, razorpayOrderId, amount, currency } = paymentOrderRes.data;
+
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount,
+        currency,
+        name: 'Aud Acoustics',
+        description: `Order (${cartItems.length} item${cartItems.length > 1 ? 's' : ''})`,
+        order_id: razorpayOrderId,
+        prefill: {
+          name: `${formData.firstName} ${formData.lastName}`.trim(),
+          email: formData.email,
+          contact: formData.phone,
+        },
+        notes: {
+          preferred_method: paymentMethod,
+          city: formData.city,
+        },
+        theme: {
+          color: '#e11d1d',
+        },
+        handler: async (response) => {
+          try {
+            const verifyRes = await api.verifyPaymentOrder({
+              ...payload,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            setOrderId(verifyRes.data.orderId);
+            setPaymentRef(response.razorpay_payment_id);
+            setOrderPlaced(true);
+            clearCart();
+          } catch (verifyErr) {
+            setSubmitError(verifyErr.message || 'Payment succeeded, but verification failed. Please contact support.');
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            setSubmitError('Payment was cancelled before completion. You can try again anytime.');
+          },
+        },
+      });
+
+      rzp.on('payment.failed', (resp) => {
+        setSubmitting(false);
+        setSubmitError(resp?.error?.description || 'Payment failed. Please try another payment method.');
+      });
+
+      rzp.open();
     } catch (err) {
-      setSubmitError(err.message || 'Unable to place order. Please try again.');
-    } finally {
+      setSubmitError(err.message || 'Unable to initiate payment. Please try again.');
       setSubmitting(false);
     }
   };
@@ -423,14 +509,24 @@ const CheckoutPage = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-gold-sheen w-full mt-6 py-4 px-6 rounded-full bg-gradient-to-r from-[#e11d1d] to-[#b91c1c] hover:from-[#f5f4f0] hover:to-[#e11d1d] disabled:opacity-60 text-black text-xs font-black tracking-widest uppercase transition-all shadow-xl shadow-[#e11d1d]/25"
+                className="btn-gold-sheen w-full mt-6 py-4 px-6 rounded-full bg-gradient-to-r from-[#e11d1d] to-[#b91c1c] hover:from-[#f5f4f0] hover:to-[#e11d1d] disabled:opacity-60 text-black text-xs font-black tracking-widest uppercase transition-all shadow-xl shadow-[#e11d1d]/25 cursor-pointer"
               >
-                {submitting ? 'Confirming Acquisition...' : 'Confirm Acquisition'}
+                {submitting
+                  ? paymentMethod === 'cod'
+                    ? 'Confirming Acquisition...'
+                    : 'Processing Payment...'
+                  : paymentMethod === 'cod'
+                  ? 'Confirm COD Order'
+                  : `Pay ₹${totalPayable.toLocaleString()} with Razorpay`}
               </button>
 
               <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-zinc-500">
                 <ShieldCheck className="w-4 h-4 text-[#e11d1d]" />
-                <span>3-Year Warranty & Certificate Dispatched with Order</span>
+                <span>
+                  {paymentMethod === 'cod'
+                    ? '3-Year Warranty & Certificate Dispatched with Order'
+                    : 'Secured by Razorpay • UPI, Cards & Netbanking'}
+                </span>
               </div>
             </div>
           </div>
@@ -445,9 +541,14 @@ const CheckoutPage = () => {
                 <Award className="w-8 h-8" />
               </div>
               <h2 className="text-2xl font-black text-[#111113] mb-2 font-display">Bespoke Order Confirmed</h2>
-              <p className="text-xs text-[#e11d1d] font-mono font-bold mb-4 tracking-widest">
+              <p className={`text-xs text-[#e11d1d] font-mono font-bold tracking-widest ${paymentRef ? 'mb-1' : 'mb-4'}`}>
                 ACQUISITION ID: {orderId}
               </p>
+              {paymentRef && (
+                <p className="text-[11px] text-emerald-600 font-mono font-semibold mb-4">
+                  PAYMENT PAID • REF: {paymentRef}
+                </p>
+              )}
               <p className="text-xs text-zinc-600 leading-relaxed mb-6">
                 Thank you for acquiring Aud acoustics. Your serial-numbered creation is undergoing final acoustic testing and white-glove packaging. Dispatch confirmation sent to <span className="text-[#111113] font-semibold">{formData.email || 'your email'}</span>.
               </p>

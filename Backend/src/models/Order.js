@@ -45,6 +45,11 @@ const orderSchema = new mongoose.Schema(
       enum: ['pending', 'paid', 'failed', 'refunded'],
       default: 'pending',
     },
+    paymentDetails: {
+      razorpayOrderId: { type: String, trim: true, default: '' },
+      razorpayPaymentId: { type: String, trim: true, default: '' },
+      razorpaySignature: { type: String, trim: true, default: '' },
+    },
     items: {
       type: [orderItemSchema],
       validate: [(v) => Array.isArray(v) && v.length > 0, 'Order must contain at least one item'],

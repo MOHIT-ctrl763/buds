@@ -142,6 +142,15 @@ async function cachedGet(path) {
   return fetchAndCache(path);
 }
 
+function authPost(path, payload) {
+  const token = localStorage.getItem('rocko_customer_token') || '';
+  return request(path, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: JSON.stringify(payload),
+  });
+}
+
 export const api = {
   getCached: (path) => {
     const entry = readCachedEntry(path);
@@ -205,14 +214,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ code, subtotal }),
     }),
-  createOrder: (payload) => {
-    const token = localStorage.getItem('rocko_customer_token') || '';
-    return request('/orders', {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: JSON.stringify(payload),
-    });
-  },
+  createOrder: (payload) => authPost('/orders', payload),
+  createPaymentOrder: (payload) => authPost('/orders/create-payment', payload),
+  verifyPaymentOrder: (payload) => authPost('/orders/verify-payment', payload),
   trackOrder: (orderId) => request(`/orders/${encodeURIComponent(orderId)}`),
   submitContact: (payload) =>
     request('/contact', {
