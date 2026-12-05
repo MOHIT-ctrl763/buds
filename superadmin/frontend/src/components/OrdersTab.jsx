@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { Search, Eye, X, MapPin, CreditCard, Sparkles, Trash2, Printer } from 'lucide-react';
+import { Search, Eye, X, MapPin, CreditCard, Sparkles, Trash2, Printer, Truck, FastForward } from 'lucide-react';
 import { printOrderInvoice } from '../lib/printInvoice';
 
 const STATUS_OPTIONS = ['confirmed', 'calibrating', 'shipped', 'delivered', 'cancelled'];
+const COURIER_OPTIONS = ['Delhivery Express', 'BlueDart Air', 'Xpressbees', 'DTDC Prime'];
+const CHECKPOINT_OPTIONS = [
+  { value: 'confirmed', label: 'Confirmed' },
+  { value: 'calibrating', label: 'Packed & QA' },
+  { value: 'shipped', label: 'Shipped (Generate Test AWB)' },
+  { value: 'in_transit', label: 'In Transit' },
+  { value: 'out_for_delivery', label: 'Out for Delivery' },
+  { value: 'delivered', label: 'Delivered' },
+];
 
 const STATUS_BADGE = {
   confirmed: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -14,10 +23,45 @@ const STATUS_BADGE = {
 };
 
 const OrdersTab = () => {
-  const { orders, settings, updateOrderStatus, updatePaymentStatus, updateReturnStatus, deleteOrder } = useAdmin();
+  const {
+    orders,
+    settings,
+    updateOrderStatus,
+    updateOrderShipping,
+    updatePaymentStatus,
+    updateReturnStatus,
+    deleteOrder,
+  } = useAdmin();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [shipCourier, setShipCourier] = useState('Delhivery Express');
+  const [shipAwb, setShipAwb] = useState('');
+  const [shipCheckpoint, setShipCheckpoint] = useState('shipped');
+  const [shipLocation, setShipLocation] = useState('');
+  const [shipNote, setShipNote] = useState('');
+  const [shipBusy, setShipBusy] = useState(false);
+
+  const activeOrder = selectedOrder
+    ? orders.find((o) => o.orderId === selectedOrder.orderId) || selectedOrder
+    : null;
+
+  useEffect(() => {
+    if (!activeOrder) return;
+    setShipCourier(activeOrder.shipping?.courier || 'Delhivery Express');
+    setShipAwb(activeOrder.shipping?.awb || '');
+    setShipCheckpoint(
+      activeOrder.status === 'confirmed'
+        ? 'calibrating'
+        : activeOrder.status === 'calibrating'
+        ? 'shipped'
+        : activeOrder.status === 'shipped'
+        ? 'in_transit'
+        : activeOrder.status || 'shipped'
+    );
+    setShipLocation('');
+    setShipNote('');
+  }, [activeOrder?.orderId, activeOrder?.status, activeOrder?.shipping?.awb]);
 
   const filtered = orders.filter((order) => {
     const matchesStatus = statusFilter === 'All' || order.status === statusFilter;
@@ -25,14 +69,11 @@ const OrdersTab = () => {
     const matchesSearch =
       !q ||
       order.orderId.toLowerCase().includes(q) ||
+      (order.shipping?.awb || '').toLowerCase().includes(q) ||
       `${order.customer.firstName} ${order.customer.lastName}`.toLowerCase().includes(q) ||
       order.customer.email.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
-
-  const activeOrder = selectedOrder
-    ? orders.find((o) => o.orderId === selectedOrder.orderId) || selectedOrder
-    : null;
 
   return (
     <div className="space-y-6">
@@ -104,6 +145,11 @@ const OrdersTab = () => {
                       <span className="font-mono font-bold text-[#111113] block">
                         {order.orderId}
                       </span>
+                      {order.shipping?.awb && (
+                        <span className="text-[10px] font-mono text-purple-700 font-semibold block">
+                          AWB: {order.shipping.awb}
+                        </span>
+                      )}
                       <span className="text-[11px] text-zinc-400">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </span>
@@ -275,6 +321,156 @@ const OrdersTab = () => {
                   </select>
                 </div>
               </div>
+            </div>
+
+            {/* Shipping & Test AWB Simulator */}
+            <div className="mb-5 p-4 rounded-xl bg-[#f6f6f7] border border-zinc-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-zinc-500 flex items-center gap-1">
+                    <Truck className="w-3.5 h-3.5 text-[#e11d1d]" />
+                    Built-In Test Shipping & Tracking
+                  </span>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                    {activeOrder.shipping?.awb ? (
+                      <>
+                        Active AWB:{' '}
+                        <span className="font-mono font-bold text-[#111113]">
+                          {activeOrder.shipping.awb}
+                        </span>{' '}
+                        ({activeOrder.shipping.courier || 'Delhivery Express'})
+                      </>
+                    ) : (
+                      'AWB auto-generates automatically when shipped'
+                    )}
+                  </p>
+                </div>
+
+                {activeOrder.status !== 'cancelled' && activeOrder.status !== 'delivered' && (
+                  <button
+                    type="button"
+                    disabled={shipBusy}
+                    onClick={async () => {
+                      setShipBusy(true);
+                      await updateOrderShipping(activeOrder.orderId, {
+                        simulateNext: true,
+                        courier: shipCourier,
+                      });
+                      setShipBusy(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-[#e11d1d] text-white text-[11px] font-bold cursor-pointer transition-colors disabled:opacity-60"
+                  >
+                    <FastForward className="w-3.5 h-3.5" />
+                    <span>{shipBusy ? 'Updating...' : 'Simulate Next Step'}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">Courier Partner</label>
+                  <select
+                    value={shipCourier}
+                    onChange={(e) => setShipCourier(e.target.value)}
+                    className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-semibold"
+                  >
+                    {COURIER_OPTIONS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">
+                    Test AWB Number (blank = auto)
+                  </label>
+                  <input
+                    type="text"
+                    value={shipAwb}
+                    onChange={(e) => setShipAwb(e.target.value.toUpperCase())}
+                    placeholder="Auto-generate AUD-TRK-XXXXXX"
+                    className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">Tracking Milestone</label>
+                  <select
+                    value={shipCheckpoint}
+                    onChange={(e) => setShipCheckpoint(e.target.value)}
+                    className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5 font-semibold"
+                  >
+                    {CHECKPOINT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-zinc-500 mb-1">
+                    Hub Location (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={shipLocation}
+                    onChange={(e) => setShipLocation(e.target.value)}
+                    placeholder={`e.g. ${activeOrder.shippingAddress?.city || 'Mumbai'} Hub`}
+                    className="w-full bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={shipNote}
+                  onChange={(e) => setShipNote(e.target.value)}
+                  placeholder="Optional tracking scan note..."
+                  className="flex-1 bg-white border border-zinc-200 rounded-lg px-2.5 py-1.5"
+                />
+                <button
+                  type="button"
+                  disabled={shipBusy}
+                  onClick={async () => {
+                    setShipBusy(true);
+                    await updateOrderShipping(activeOrder.orderId, {
+                      courier: shipCourier,
+                      awb: shipAwb,
+                      checkpointStatus: shipCheckpoint,
+                      location: shipLocation,
+                      note: shipNote,
+                    });
+                    setShipBusy(false);
+                  }}
+                  className="px-4 py-1.5 rounded-lg bg-[#e11d1d] hover:bg-[#b91c1c] text-white font-bold cursor-pointer transition-colors disabled:opacity-60"
+                >
+                  Push Tracking Update
+                </button>
+              </div>
+
+              {Array.isArray(activeOrder.shipping?.events) && activeOrder.shipping.events.length > 0 && (
+                <div className="pt-2 border-t border-zinc-200 space-y-1.5 max-h-36 overflow-y-auto">
+                  {[...activeOrder.shipping.events].reverse().map((ev, idx) => (
+                    <div key={idx} className="flex items-start justify-between gap-2 text-[11px]">
+                      <div>
+                        <span className="font-bold text-[#111113]">{ev.title || ev.status}</span>
+                        {ev.location && <span className="text-zinc-500"> • {ev.location}</span>}
+                      </div>
+                      {ev.timestamp && (
+                        <span className="text-[10px] text-zinc-400 font-mono shrink-0">
+                          {new Date(ev.timestamp).toLocaleString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Return / Cancel Request Management */}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useCart } from '../context/CartContext';
+import PincodeChecker from '../components/PincodeChecker';
 import { 
   Star, ShoppingBag, ShieldCheck, Zap, 
   Check, ArrowLeft, Truck, RefreshCw, Award, Sparkles, Box, Play,
@@ -447,6 +448,8 @@ const ProductDetailPage = () => {
                 Instant Concierge Acquisition
               </button>
             </div>
+
+            <PincodeChecker />
 
             {/* Key Acoustic Features */}
             <div className="border-t border-zinc-200 pt-6 mb-8">

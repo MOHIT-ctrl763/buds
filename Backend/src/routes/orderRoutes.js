@@ -3,6 +3,7 @@ import {
   createOrder,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  checkPincode,
   getMyOrders,
   getOrderById,
   getAllOrders,
@@ -14,6 +15,7 @@ import { protect, adminOnly } from '../middleware/auth.js';
 
 const router = Router();
 
+router.get('/check-pincode/:pincode', checkPincode);
 router.post('/create-payment', protect, createRazorpayOrder);
 router.post('/verify-payment', protect, verifyRazorpayPayment);
 router.post('/', protect, createOrder);

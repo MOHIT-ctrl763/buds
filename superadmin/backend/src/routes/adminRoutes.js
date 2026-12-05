@@ -8,6 +8,7 @@ import {
   deleteProduct,
   listOrders,
   updateOrderStatus,
+  updateOrderShipping,
   updatePaymentStatus,
   updateReturnStatus,
   deleteOrder,
@@ -56,6 +57,7 @@ router.delete('/products/:id', deleteProduct);
 // Orders
 router.get('/orders', listOrders);
 router.patch('/orders/:orderId/status', updateOrderStatus);
+router.patch('/orders/:orderId/shipping', updateOrderShipping);
 router.patch('/orders/:orderId/payment', updatePaymentStatus);
 router.patch('/orders/:orderId/return', updateReturnStatus);
 router.delete('/orders/:orderId', deleteOrder);

@@ -81,8 +81,37 @@ const CheckoutPage = () => {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [paymentRef, setPaymentRef] = useState('');
+  const [pinInfo, setPinInfo] = useState(null);
+  const [pinError, setPinError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    if (!/^[1-9][0-9]{5}$/.test(formData.pincode)) {
+      setPinInfo(null);
+      setPinError(formData.pincode.length === 6 ? 'Please enter a valid 6-digit Indian PIN code.' : '');
+      return;
+    }
+    let active = true;
+    api
+      .checkPincode(formData.pincode)
+      .then((res) => {
+        if (!active) return;
+        setPinInfo(res.data);
+        setPinError('');
+        if (res.data && !res.data.codAvailable && paymentMethod === 'cod') {
+          setPaymentMethod('upi');
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setPinInfo(null);
+        setPinError(err.message || 'PIN code not serviceable');
+      });
+    return () => {
+      active = false;
+    };
+  }, [formData.pincode]);
 
   const discountAmount = appliedPromo ? Math.round(cartSubtotal * appliedPromo.discountPercent) : 0;
   const totalPayable = Math.max(0, cartSubtotal - discountAmount);
@@ -378,6 +407,14 @@ const CheckoutPage = () => {
                     placeholder="6-digit postal code"
                     className="w-full bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs text-[#111113] focus:outline-none focus:border-[#e11d1d]"
                   />
+                  {pinError && (
+                    <p className="text-[10.5px] text-[#e11d1d] mt-1 font-medium">{pinError}</p>
+                  )}
+                  {pinInfo && (
+                    <p className="text-[10.5px] text-emerald-700 mt-1 font-semibold">
+                      Est. Delivery by {pinInfo.estimatedDateLabel} • {pinInfo.courierSuggested} ({pinInfo.zone})
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -431,20 +468,29 @@ const CheckoutPage = () => {
                 </label>
 
                 {/* COD */}
-                <label className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === 'cod' ? 'bg-[#e11d1d]/10 border-[#e11d1d]' : 'bg-[#f6f6f7] border-zinc-200'
+                <label className={`flex items-center justify-between p-4 rounded-xl border transition-all ${
+                  pinInfo && !pinInfo.codAvailable
+                    ? 'bg-zinc-100 border-zinc-200 opacity-60 cursor-not-allowed'
+                    : paymentMethod === 'cod'
+                    ? 'bg-[#e11d1d]/10 border-[#e11d1d] cursor-pointer'
+                    : 'bg-[#f6f6f7] border-zinc-200 cursor-pointer'
                 }`}>
                   <div className="flex items-center gap-3">
                     <input
                       type="radio"
                       name="payment"
+                      disabled={Boolean(pinInfo && !pinInfo.codAvailable)}
                       checked={paymentMethod === 'cod'}
                       onChange={() => setPaymentMethod('cod')}
                       className="accent-[#e11d1d]"
                     />
                     <div className="text-left">
                       <span className="text-xs font-bold text-[#111113] block">Cash on White-Glove Handover</span>
-                      <span className="text-[11px] text-zinc-500">Inspect presentation box upon courier arrival</span>
+                      <span className="text-[11px] text-zinc-500">
+                        {pinInfo && !pinInfo.codAvailable
+                          ? `COD unavailable for PIN ${pinInfo.pincode} (${pinInfo.zone})`
+                          : 'Inspect presentation box upon courier arrival'}
+                      </span>
                     </div>
                   </div>
                   <Truck className="w-5 h-5 text-zinc-600" />

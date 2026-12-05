@@ -249,17 +249,142 @@ export const listOrders = async (_req, res, next) => {
   }
 };
 
+const generateTestAwb = () => `AUD-TRK-${Math.floor(100000 + Math.random() * 900000)}`;
+
+const CHECKPOINT_LABELS = {
+  confirmed: 'Order Confirmed',
+  calibrating: 'Quality Check & Packed',
+  shipped: 'Dispatched / Handed to Courier',
+  in_transit: 'In Transit Between Hubs',
+  out_for_delivery: 'Out for Delivery',
+  delivered: 'Delivered to Recipient',
+  cancelled: 'Order Cancelled',
+};
+
+const SIMULATION_SEQUENCE = ['confirmed', 'calibrating', 'shipped', 'in_transit', 'out_for_delivery', 'delivered'];
+
+function applyShippingCheckpoint(order, checkpointStatus, opts = {}) {
+  const shipping = order.shipping?.toObject ? order.shipping.toObject() : order.shipping || {};
+  const city = order.shippingAddress?.city || 'Destination City';
+  const pincode = order.shippingAddress?.pincode || '';
+  const courier = (opts.courier || shipping.courier || 'Delhivery Express').trim();
+
+  let awb = (opts.awb !== undefined ? String(opts.awb) : shipping.awb || '').trim().toUpperCase();
+  if (!awb && ['shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(checkpointStatus)) {
+    awb = generateTestAwb();
+  }
+
+  const defaultLocations = {
+    confirmed: 'Aud Atelier, Mumbai',
+    calibrating: 'Aud QA & Packaging Bench, Mumbai',
+    shipped: `${courier} Origin Hub, Mumbai`,
+    in_transit: `${city} Regional Sort Facility`,
+    out_for_delivery: `Delivery Center, ${city}${pincode ? ` (${pincode})` : ''}`,
+    delivered: `Delivered at ${city}${pincode ? ` - ${pincode}` : ''}`,
+    cancelled: 'Cancelled prior to dispatch',
+  };
+
+  const defaultNotes = {
+    confirmed: 'Order recorded & payment confirmed',
+    calibrating: 'Acoustic QC completed & parcel sealed for courier pickup',
+    shipped: `Manifested with ${courier}${awb ? ` (AWB: ${awb})` : ''}`,
+    in_transit: `Line-haul movement towards ${city}`,
+    out_for_delivery: 'Assigned to field executive for doorstep handover',
+    delivered: 'Package signed and handed over safely',
+    cancelled: order.cancelReason || 'Order cancelled',
+  };
+
+  const location = (opts.location || defaultLocations[checkpointStatus] || city).trim();
+  const note = (opts.note || defaultNotes[checkpointStatus] || '').trim();
+  const events = Array.isArray(shipping.events) ? [...shipping.events] : [];
+
+  events.push({
+    status: checkpointStatus,
+    title: CHECKPOINT_LABELS[checkpointStatus] || checkpointStatus,
+    location,
+    note,
+    timestamp: new Date(),
+  });
+
+  const now = new Date();
+  order.shipping = {
+    courier,
+    awb,
+    estimatedDelivery:
+      opts.estimatedDelivery
+        ? new Date(opts.estimatedDelivery)
+        : shipping.estimatedDelivery || new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+    dispatchedAt:
+      shipping.dispatchedAt ||
+      (['shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(checkpointStatus) ? now : null),
+    deliveredAt: checkpointStatus === 'delivered' ? now : shipping.deliveredAt || null,
+    currentLocation: location,
+    events,
+  };
+
+  if (checkpointStatus === 'calibrating') order.status = 'calibrating';
+  else if (['shipped', 'in_transit', 'out_for_delivery'].includes(checkpointStatus)) order.status = 'shipped';
+  else if (checkpointStatus === 'delivered') order.status = 'delivered';
+  else if (checkpointStatus === 'cancelled') order.status = 'cancelled';
+  else if (checkpointStatus === 'confirmed') order.status = 'confirmed';
+}
+
 export const updateOrderStatus = async (req, res, next) => {
   try {
-    const order = await Order.findOneAndUpdate(
-      { orderId: req.params.orderId.trim().toUpperCase() },
-      { status: req.body.status },
-      { new: true, runValidators: true }
-    );
+    const order = await Order.findOne({ orderId: req.params.orderId.trim().toUpperCase() });
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
+    const nextStatus = req.body.status;
+    applyShippingCheckpoint(order, nextStatus, {
+      courier: req.body.courier,
+      awb: req.body.awb,
+      location: req.body.location,
+      note: req.body.note,
+    });
+    await order.save();
     await recordAudit(req.user?.name, `Updated order status to ${order.status}`, order.orderId);
+    res.json({ success: true, data: order });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateOrderShipping = async (req, res, next) => {
+  try {
+    const order = await Order.findOne({ orderId: req.params.orderId.trim().toUpperCase() });
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    let checkpointStatus = req.body.checkpointStatus;
+    if (req.body.simulateNext) {
+      const events = order.shipping?.events || [];
+      const lastCheckpoint = events.length > 0 ? events[events.length - 1].status : order.status;
+      const idx = SIMULATION_SEQUENCE.indexOf(lastCheckpoint);
+      checkpointStatus =
+        idx >= 0 && idx < SIMULATION_SEQUENCE.length - 1
+          ? SIMULATION_SEQUENCE[idx + 1]
+          : 'delivered';
+    }
+
+    if (!checkpointStatus || !CHECKPOINT_LABELS[checkpointStatus]) {
+      return res.status(400).json({ success: false, message: 'Valid shipping milestone is required' });
+    }
+
+    applyShippingCheckpoint(order, checkpointStatus, {
+      courier: req.body.courier,
+      awb: req.body.awb,
+      location: req.body.location,
+      note: req.body.note,
+      estimatedDelivery: req.body.estimatedDelivery,
+    });
+    await order.save();
+    await recordAudit(
+      req.user?.name,
+      `Shipping milestone: ${CHECKPOINT_LABELS[checkpointStatus]} (${order.shipping?.awb || 'No AWB'})`,
+      order.orderId
+    );
     res.json({ success: true, data: order });
   } catch (err) {
     next(err);

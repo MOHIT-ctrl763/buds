@@ -148,6 +148,16 @@ export const AdminProvider = ({ children }) => {
     }
   };
 
+  const updateOrderShipping = async (orderId, payload) => {
+    try {
+      await adminApi.updateOrderShipping(orderId, payload);
+      await refreshData();
+      notify(`Shipping & tracking updated for ${orderId}`);
+    } catch (err) {
+      notify(err.message);
+    }
+  };
+
   const updatePaymentStatus = async (orderId, paymentStatus) => {
     try {
       await adminApi.updatePaymentStatus(orderId, paymentStatus);
@@ -390,6 +400,7 @@ export const AdminProvider = ({ children }) => {
         removeProduct,
         orders,
         updateOrderStatus,
+        updateOrderShipping,
         updatePaymentStatus,
         updateReturnStatus,
         deleteOrder,

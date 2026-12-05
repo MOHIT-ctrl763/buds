@@ -3,6 +3,7 @@ import { Mail, Phone, ShieldCheck, HelpCircle, CheckCircle2, Sparkles, Award, Pa
 import { api } from '../lib/api';
 import { useSettings } from '../context/SettingsContext';
 import EmailOtpVerifier from '../components/EmailOtpVerifier';
+import ShipmentTracker from '../components/ShipmentTracker';
 
 const ContactPage = () => {
   const settings = useSettings();
@@ -136,7 +137,7 @@ const ContactPage = () => {
                 <span>Live Bespoke Order Tracking</span>
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Enter your Acquisition ID (e.g. Aud-VIP-XXXXXX) to check real-time fulfillment status.
+                Enter your Order ID (AUD-VIP-XXXXXX) or Test AWB (AUD-TRK-XXXXXX) to check live shipment tracking.
               </p>
             </div>
             <form onSubmit={handleTrackOrder} className="flex items-center gap-2 w-full md:w-auto">
@@ -144,8 +145,8 @@ const ContactPage = () => {
                 type="text"
                 value={trackId}
                 onChange={(e) => setTrackId(e.target.value.toUpperCase())}
-                placeholder="Aud-VIP-XXXXXX"
-                className="flex-1 md:w-56 bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase focus:outline-none focus:border-[#e11d1d]"
+                placeholder="AUD-VIP-XXXXXX or AUD-TRK-XXXXXX"
+                className="flex-1 md:w-64 bg-[#f6f6f7] border border-zinc-200 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase focus:outline-none focus:border-[#e11d1d]"
               />
               <button
                 type="submit"
@@ -158,21 +159,19 @@ const ContactPage = () => {
           </div>
           {trackError && <p className="text-xs text-[#e11d1d] font-medium">{trackError}</p>}
           {trackedOrder && (
-            <div className="p-4 rounded-2xl bg-[#f6f6f7] border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div>
-                <span className="font-mono font-bold text-[#111113]">{trackedOrder.orderId}</span>
-                <span className="text-zinc-500 ml-2">
-                  • {trackedOrder.items?.length || 0} item(s) • ₹{Number(trackedOrder.totalAmount).toLocaleString()}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-white border border-zinc-200 font-bold uppercase text-[10px] text-[#e11d1d]">
+            <div className="space-y-3 mt-2">
+              <div className="px-4 py-2.5 rounded-xl bg-[#f6f6f7] border border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span className="font-mono font-bold text-[#111113]">{trackedOrder.orderId}</span>
+                  <span className="text-zinc-500 ml-2">
+                    • {trackedOrder.items?.length || 0} item(s) • ₹{Number(trackedOrder.totalAmount).toLocaleString()}
+                  </span>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-white border border-zinc-200 font-bold uppercase text-[10px] text-[#e11d1d]">
                   Status: {trackedOrder.status}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-white border border-zinc-200 font-bold uppercase text-[10px] text-zinc-700">
-                  Payment: {trackedOrder.paymentStatus}
-                </span>
               </div>
+              <ShipmentTracker order={trackedOrder} />
             </div>
           )}
         </div>

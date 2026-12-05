@@ -13,12 +13,14 @@ import {
   Check,
   Award,
   Printer,
+  Truck,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { printOrderInvoice } from '../lib/printInvoice';
 import { useSettings } from '../context/SettingsContext';
 import profileBg from '../assets/images/profile-bg.jpg';
 import EmailOtpVerifier from '../components/EmailOtpVerifier';
+import ShipmentTracker from '../components/ShipmentTracker';
 
 const TOKEN_KEY = 'rocko_customer_token';
 
@@ -40,6 +42,7 @@ const AccountPage = () => {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [orderTab, setOrderTab] = useState('current'); // 'current' | 'past'
+  const [expandedTrackId, setExpandedTrackId] = useState('');
   const [copiedId, setCopiedId] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -325,6 +328,26 @@ const AccountPage = () => {
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          onClick={() =>
+                            setExpandedTrackId((prev) => (prev === order.orderId ? '' : order.orderId))
+                          }
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                            expandedTrackId === order.orderId
+                              ? 'bg-[#111113] text-white border-[#111113]'
+                              : 'border-zinc-300 bg-white hover:border-[#111113] text-[#111113]'
+                          }`}
+                        >
+                          <Truck className="w-3 h-3 text-[#e11d1d]" />
+                          <span>
+                            {expandedTrackId === order.orderId
+                              ? 'Hide Tracking'
+                              : order.shipping?.awb
+                              ? `Track (${order.shipping.awb})`
+                              : 'Track Shipment'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => printOrderInvoice(order, settings)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:border-[#111113] text-[#111113] text-[11px] font-bold cursor-pointer transition-colors"
                         >
@@ -361,6 +384,12 @@ const AccountPage = () => {
                           )}
                       </div>
                     </div>
+
+                    {expandedTrackId === order.orderId && (
+                      <div className="pt-2">
+                        <ShipmentTracker order={order} />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

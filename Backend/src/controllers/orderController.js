@@ -6,6 +6,61 @@ import PromoCode from '../models/PromoCode.js';
 
 const generateOrderId = () => `AUD-VIP-${Math.floor(100000 + Math.random() * 900000)}`;
 
+const METRO_PREFIXES = new Set(['11', '40', '56', '50', '60', '70', '38', '41']);
+const REMOTE_PREFIXES = new Set(['19', '79', '74', '68', '90', '91', '92', '93', '94', '95', '96', '97', '98', '99']);
+
+export function evaluatePincodeServiceability(rawPincode) {
+  const pincode = String(rawPincode || '').trim();
+  if (!/^[1-9][0-9]{5}$/.test(pincode)) {
+    return {
+      serviceable: false,
+      pincode,
+      message: 'Please enter a valid 6-digit Indian PIN code.',
+    };
+  }
+
+  const prefix2 = pincode.slice(0, 2);
+  let zone = 'Standard National';
+  let minDays = 3;
+  let maxDays = 5;
+  let courierSuggested = 'Delhivery Express';
+  let codAvailable = true;
+
+  if (METRO_PREFIXES.has(prefix2)) {
+    zone = 'Metro Express';
+    minDays = 2;
+    maxDays = 3;
+    courierSuggested = 'BlueDart Air';
+    codAvailable = true;
+  } else if (REMOTE_PREFIXES.has(prefix2)) {
+    zone = 'Extended Zone';
+    minDays = 5;
+    maxDays = 7;
+    courierSuggested = 'Delhivery Air';
+    codAvailable = false;
+  }
+
+  const estimatedDelivery = new Date(Date.now() + maxDays * 24 * 60 * 60 * 1000);
+  const estimatedDateLabel = estimatedDelivery.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+
+  return {
+    serviceable: true,
+    pincode,
+    zone,
+    courierSuggested,
+    minDays,
+    maxDays,
+    estimatedDelivery,
+    estimatedDateLabel,
+    codAvailable,
+    shippingCost: 0,
+  };
+}
+
 const getRazorpayClient = () => {
   const keyId = process.env.RAZORPAY_KEY_ID?.trim();
   const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
@@ -92,6 +147,36 @@ async function prepareValidatedOrder(body) {
 
   const shippingCost = 0;
   const totalAmount = Math.max(0, subtotal - discountAmount + shippingCost);
+  const pinInfo = evaluatePincodeServiceability(pincode);
+
+  if (paymentMethod === 'cod' && pinInfo.serviceable && !pinInfo.codAvailable) {
+    return {
+      error: {
+        status: 400,
+        message: `Cash on Delivery is unavailable for PIN ${pinInfo.pincode} (${pinInfo.zone}). Please pay via UPI or Card.`,
+      },
+    };
+  }
+
+  const methodUsed = paymentMethod || 'upi';
+  const initShipping = {
+    courier: pinInfo.courierSuggested || 'Delhivery Express',
+    awb: '',
+    estimatedDelivery: pinInfo.estimatedDelivery || new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+    currentLocation: 'Aud Atelier Hub, Mumbai',
+    events: [
+      {
+        status: 'confirmed',
+        title: 'Order Confirmed',
+        location: 'Aud Atelier, Mumbai',
+        note:
+          methodUsed === 'cod'
+            ? 'Cash on Delivery order confirmed & queued for dispatch prep'
+            : 'Prepaid payment verified & queued for acoustic QA',
+        timestamp: new Date(),
+      },
+    ],
+  };
 
   return {
     data: {
@@ -99,7 +184,7 @@ async function prepareValidatedOrder(body) {
       customer: { firstName, lastName, email, phone },
       shippingAddress: { address, city, state, pincode },
       engravingNotes: engravingNotes || '',
-      paymentMethod: paymentMethod || 'upi',
+      paymentMethod: methodUsed,
       items: normalizedItems,
       promoCode: appliedCode,
       subtotal,
@@ -107,6 +192,7 @@ async function prepareValidatedOrder(body) {
       shippingCost,
       totalAmount,
       status: 'confirmed',
+      shipping: initShipping,
     },
   };
 }
@@ -296,14 +382,29 @@ export const getMyOrders = async (req, res, next) => {
 };
 
 /**
+ * GET /api/orders/check-pincode/:pincode
+ * Built-in test pincode serviceability & ETA estimator (0 external setup).
+ */
+export const checkPincode = async (req, res) => {
+  const result = evaluatePincodeServiceability(req.params.pincode);
+  if (!result.serviceable) {
+    return res.status(400).json({ success: false, ...result });
+  }
+  return res.json({ success: true, data: result });
+};
+
+/**
  * GET /api/orders/:orderId
- * Public order tracking by Acquisition ID (ROCKO-VIP-XXXXXX)
+ * Public order tracking by Acquisition ID (AUD-VIP-XXXXXX) or Test AWB (AUD-TRK-XXXXXX)
  */
 export const getOrderById = async (req, res, next) => {
   try {
-    const order = await Order.findOne({ orderId: req.params.orderId.trim().toUpperCase() });
+    const query = req.params.orderId.trim().toUpperCase();
+    const order = await Order.findOne({
+      $or: [{ orderId: query }, { 'shipping.awb': query }],
+    });
     if (!order) {
-      return res.status(404).json({ success: false, message: 'Order not found' });
+      return res.status(404).json({ success: false, message: 'Order or AWB tracking ID not found' });
     }
     res.json({ success: true, data: order });
   } catch (err) {
@@ -365,6 +466,15 @@ export const cancelMyOrder = async (req, res, next) => {
 
     order.status = 'cancelled';
     order.cancelReason = String(reason || 'Cancelled by customer').trim();
+    order.shipping = order.shipping || { events: [] };
+    order.shipping.currentLocation = 'Cancelled before dispatch';
+    order.shipping.events.push({
+      status: 'cancelled',
+      title: 'Order Cancelled',
+      location: 'Aud Atelier, Mumbai',
+      note: order.cancelReason,
+      timestamp: new Date(),
+    });
     await order.save();
 
     res.json({

@@ -217,6 +217,7 @@ export const api = {
   createOrder: (payload) => authPost('/orders', payload),
   createPaymentOrder: (payload) => authPost('/orders/create-payment', payload),
   verifyPaymentOrder: (payload) => authPost('/orders/verify-payment', payload),
+  checkPincode: (pincode) => request(`/orders/check-pincode/${encodeURIComponent(pincode)}`),
   trackOrder: (orderId) => request(`/orders/${encodeURIComponent(orderId)}`),
   submitContact: (payload) =>
     request('/contact', {

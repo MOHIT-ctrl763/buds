@@ -42,6 +42,23 @@ const orderSchema = new mongoose.Schema(
       enum: ['confirmed', 'calibrating', 'shipped', 'delivered', 'cancelled'],
       default: 'confirmed',
     },
+    shipping: {
+      courier: { type: String, trim: true, default: '' },
+      awb: { type: String, trim: true, index: true, default: '' },
+      estimatedDelivery: { type: Date, default: null },
+      dispatchedAt: { type: Date, default: null },
+      deliveredAt: { type: Date, default: null },
+      currentLocation: { type: String, trim: true, default: '' },
+      events: [
+        {
+          status: { type: String, trim: true, default: 'confirmed' },
+          title: { type: String, trim: true, default: '' },
+          location: { type: String, trim: true, default: '' },
+          note: { type: String, trim: true, default: '' },
+          timestamp: { type: Date, default: Date.now },
+        },
+      ],
+    },
     cancelReason: { type: String, trim: true, default: '' },
     returnRequest: {
       status: {
